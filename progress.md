@@ -1,5 +1,7 @@
 Original prompt: 创建游戏风格每日命理运程，融合紫微斗数、梅花易数和易经，视觉参考 hanamorishrine.com 及用户截图。
 
+会员后续确认：用户明确不需要发送验证电邮，并在保存前确认关闭邮箱验证。已通过其Chrome Supabase会话将Auth Providers的Confirm email切至off并保存；前端改为邮箱格式+密码直接注册登录，移除邮件登录/找回入口，不再需要SMTP。新Vercel中用户把OpenAI密钥存为敏感变量Openai，API禁止改名；服务端加入Openai兼容别名读取，密钥不解密、不导出。此前会员提交5261a49已先推GitHub并由其main自动部署至yixi-island正式域名。
+
 2026-12-07 Supabase会员：用户选择在RMS v2组织新加坡区域新建独立yixiisland，项目eyutmgjwcfpefoptdcfz已ACTIVE_HEALTHY。已应用member_cloud_save迁移，会员资料与JSON进度分表，RLS只允许auth.uid本人读写，匿名无权限。两个RPC原子保存及乐观版本冲突校验。安全检查无告警。
 新增membership.js邮箱认证UI、cloud-store.js延迟同步/离线缓存/冲突选择、shared/member-state.js字段清理与结构映射、api/public-config.js仅返回公共URL/公钥。游客和各会员使用独立缓存，游客存档需本人点击导入；显式退出前先同步，成功退出清除会员缓存。主游戏全部persist接入，三项手机底栏保留，会员放菜单。
 真实联调：两个临时测试账号登录成功，原子资料存取、第二账号读不到第一账号、匿名RPC拒绝、过期版本拒绝均通过；手机浏览器已验证登录、主动导入游客、保存、退出、全新浏览器恢复角色/出生资料/心愿，无JS异常。已查看登录/同步/跨设备及标准渲染截图。单元/API共22项通过。测试账号为专门生成的example.invalid身份，完成线上验证后需删除。

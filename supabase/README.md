@@ -8,7 +8,7 @@ The migration in `migrations/20261207090000_member_cloud_save.sql` has been appl
 
 Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in local `.env.local` and the Vercel project's Preview/Production environments. Only the project URL and public key are returned by `/api/public-config`. Never put a secret/service-role key in the browser or repository.
 
-Auth uses Supabase email/password login and registration, with optional existing-member email link login. Keep email confirmation enabled. The default Site URL is `https://yixi-island.vercel.app`. Allow exact additional development/preview callback URLs in Auth > URL Configuration when those environments need email-link callbacks. Configure a production SMTP provider before opening public signups; Supabase's default email delivery is intended for testing and has recipient/rate restrictions.
+Auth uses Supabase email/password login and registration. At the user's explicit request, email confirmation is disabled: registration immediately creates a signed-in session and does not send a confirmation email. Email-format identifiers are not proof of mailbox ownership. The UI does not offer email-link login or password-reset email. Remember the password; recovery would require a separate, explicitly configured flow. SMTP is not needed for this mode. The default Site URL is `https://yixi-island.vercel.app`.
 
 ## Stored data
 
