@@ -5,9 +5,11 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "test:api": "node --test scripts/test-master-api.js"
+    "test:api": "node --test scripts/test-master-api.js",
+    "test": "node --test scripts/test-master-api.js scripts/test-reading-fixes.js scripts/test-cloud-store.js"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.109.0",
     "iztro": "^2.6.5",
     "lunar-javascript": "^1.7.8",
     "playwright": "^1.65.2",

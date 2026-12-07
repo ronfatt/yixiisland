@@ -1,5 +1,10 @@
 Original prompt: 创建游戏风格每日命理运程，融合紫微斗数、梅花易数和易经，视觉参考 hanamorishrine.com 及用户截图。
 
+2026-12-07 Supabase会员：用户选择在RMS v2组织新加坡区域新建独立yixiisland，项目eyutmgjwcfpefoptdcfz已ACTIVE_HEALTHY。已应用member_cloud_save迁移，会员资料与JSON进度分表，RLS只允许auth.uid本人读写，匿名无权限。两个RPC原子保存及乐观版本冲突校验。安全检查无告警。
+新增membership.js邮箱认证UI、cloud-store.js延迟同步/离线缓存/冲突选择、shared/member-state.js字段清理与结构映射、api/public-config.js仅返回公共URL/公钥。游客和各会员使用独立缓存，游客存档需本人点击导入；显式退出前先同步，成功退出清除会员缓存。主游戏全部persist接入，三项手机底栏保留，会员放菜单。
+真实联调：两个临时测试账号登录成功，原子资料存取、第二账号读不到第一账号、匿名RPC拒绝、过期版本拒绝均通过；手机浏览器已验证登录、主动导入游客、保存、退出、全新浏览器恢复角色/出生资料/心愿，无JS异常。已查看登录/同步/跨设备及标准渲染截图。单元/API共22项通过。测试账号为专门生成的example.invalid身份，完成线上验证后需删除。
+用户已从GitHub导入新的Vercel项目yixi-island（prj_dX35R5GYbYjf9M0Ktcm3MSvMsEQ3），已为新旧两个项目设置SUPABASE_URL/PUBLISHABLE_KEY。新项目缺OPENAI_API_KEY，已请用户自行在新项目配置（不接收密钥文本）。新Supabase Site URL已通过用户Chrome登录会话保存为https://yixi-island.vercel.app；额外回跳URL尚未添加（用户正在操作浏览器），生产SMTP需后续选择配置。发布按GitHub优先。
+
 2026-12-07 第十五版：手机创建角色采用固定预览与紧凑选项，390×844、375×667、320×568均一屏显示；大师沿用角色姓名，跳过重复姓名题。生肖庭实际模型和互动位置改为子下、午上，子丑寅卯顺时针。
 月柱修正：不再将 iztro.chineseDate 当作节气八字。新增 shared/bazi.js 独立计算节气四柱，1981-06-04辰时为辛酉、癸巳、癸丑、丙辰；出生时辰跨节气会提示需准确分钟与出生地。紫微仍采用默认农历排宫，宫位干支与四柱分开呈现。引擎2.1.0。
 新增 chart-view.js 的四柱栏与可点选十二宫盘。新增 /api/interpret 和 reading-view.js，命盘、日运、天运塔、公共2027生肖改为服务端计算资料驱动的 AI 白话解释，带缓存、限流和重试。大师提示词加强生活化表达。
