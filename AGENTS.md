@@ -5,6 +5,7 @@
 - After implementation and verification, commit and push to GitHub first. Deploy that revision to Vercel afterward when deployment is authorized.
 - Never commit real API keys, `.env` files, `.vercel`, `node_modules`, `dist`, or `output` artifacts. `.env.example` may be committed with empty placeholders.
 - Keep the mobile game UI compact and retain its three bottom navigation entries.
-- Supabase project: `yixiisland` (`eyutmgjwcfpefoptdcfz`), RMS v2, Singapore. Preserve RLS, per-account local caches and atomic revision checks. Never automatically import guest data into an account.
+- Supabase project: `yixiisland` (`eyutmgjwcfpefoptdcfz`), RMS v2, Singapore. Preserve RLS and atomic revision checks. All new game saves require login; read saved member data from Supabase. Local storage is only for auth sessions, a per-account unsynced outbox and explicit legacy guest import. Never use a clean local cache as the authoritative save or automatically import guest data.
+- Consultation history lives in `yixi_consultations`; record a pending question before the AI request, update the same ID for its answer, and read history through the owner-filtered search/pagination RPC.
 - Current Git-connected Vercel project is `yixi-island` (`prj_dX35R5GYbYjf9M0Ktcm3MSvMsEQ3`), main domain `https://yixi-island.vercel.app`. The older `yixi-shrine-island` project is separate. Check the active project's environment variables before deploying.
 - User explicitly chose email/password signup without email verification or emails. Supabase Confirm email is off. Do not re-enable it or add email-link/reset flows without a new user request.

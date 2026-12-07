@@ -15,10 +15,13 @@ Auth uses Supabase email/password login and registration. At the user's explicit
 - `auth.users`: authentication identity and email, managed by Supabase Auth.
 - `yixi_member_profiles`: display name, birth date/time/gender, time certainty, avatar and tutorial progress.
 - `yixi_member_saves`: readings, questions/answers, wishes, zodiac visits and blessings as versioned JSON progress.
+- `yixi_consultations`: independently stored questions/answers, conversation IDs, timestamps and pending/answered/failed/offline states. History search and cursor pagination always query Supabase. Existing JSON consultation records are migrated into this table; new game progress JSON excludes duplicate consultation storage.
 
 Both public tables use row-level security keyed to `auth.uid()`. Anonymous users have no table or RPC access. The save RPC atomically updates both tables, and rejects stale revisions with `40001`. Members must choose explicitly between cloud/local versions after a conflict.
 
 Guest data stays under local `zhiming`. Each signed-in account has a separate local cache. Guest data is imported only when the member explicitly chooses it. A successful explicit signout removes the member cache; failed/offline dirty saves block explicit signout until synced. This avoids losing pending progress or exposing one account's save through another account's UI.
+
+Updated storage policy: new game saves require a signed-in member and Supabase is authoritative on load. Clean local caches are not read and are removed after successful sync. Per-account local data is only an unsynced outbox for failed writes. The old `zhiming` guest data is retained solely for explicit one-time import; new guest actions do not write game progress. Logout clears the active game state rather than loading a guest save.
 
 ## Verification
 

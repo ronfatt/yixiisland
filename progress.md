@@ -1,5 +1,9 @@
 Original prompt: 创建游戏风格每日命理运程，融合紫微斗数、梅花易数和易经，视觉参考 hanamorishrine.com 及用户截图。
 
+2026-12-07 问事历史/NPC/登出：手机菜单、电脑顶部新增直接登出，先等待未同步写入完成。新增history-view.js，按问题/答案搜索、展开、游标分页，打开即读取Supabase。新表yixi_consultations按auth.uid隔离，旧JSON问答迁移；记录pending问题后才发AI请求，同一UUID更新答案与失败状态，已完成答案不被旧pending覆盖。迁移20261207110000与20261207111500已应用。
+Supabase读取策略按用户新要求收紧：登录才能建立新存档，启动不读游客或干净的会员本地副本；全部已保存资料从Supabase载入。本地只保留未同步outbox和明确导入的旧游客来源，同步成功清除干净缓存。登出清空游戏状态。roaming-npcs.js新增4位沿安全区域随机散步/停留/避让的NPC，仪式和对话时暂停。
+验证：23项单元/API测试与构建通过；实际Supabase注册、两轮模拟AI对话的pending先入库、答案保存、历史搜索与展开、新浏览器回读、直接登出、NPC移动已通过浏览器流程；最终RLS与答案保护检查在收尾。开发测试的AI回复为明确的测试文本，没有把出生资料发送至OpenAI。检测到正式项目现有OPENAI_API_KEY。
+
 会员后续确认：用户明确不需要发送验证电邮，并在保存前确认关闭邮箱验证。已通过其Chrome Supabase会话将Auth Providers的Confirm email切至off并保存；前端改为邮箱格式+密码直接注册登录，移除邮件登录/找回入口，不再需要SMTP。新Vercel中用户把OpenAI密钥存为敏感变量Openai，API禁止改名；服务端加入Openai兼容别名读取，密钥不解密、不导出。此前会员提交5261a49已先推GitHub并由其main自动部署至yixi-island正式域名。
 
 2026-12-07 Supabase会员：用户选择在RMS v2组织新加坡区域新建独立yixiisland，项目eyutmgjwcfpefoptdcfz已ACTIVE_HEALTHY。已应用member_cloud_save迁移，会员资料与JSON进度分表，RLS只允许auth.uid本人读写，匿名无权限。两个RPC原子保存及乐观版本冲突校验。安全检查无告警。
