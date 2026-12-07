@@ -1,0 +1,18 @@
+import trackUrl from './assets/guixin-bgm.mp3?url';
+
+// The URL is bundled, but no audio element or media request exists until the user taps play.
+// Native media playback streams/decodes outside the Three.js update loop.
+export function createBackgroundMusic(button,{notify=()=>{}}={}){
+ let audio=null,enabled=false,phase='off',needsGesture=false,version=0,fadeTimer=null;
+ const targetVolume=.18;
+ function cancelFade(){if(fadeTimer!==null)clearInterval(fadeTimer);fadeTimer=null;}
+ function render(){const labels={off:'音乐关',loading:'加载中…',playing:'音乐开',paused:'音乐暂停',error:'音乐重试'};button.querySelector('span').textContent=labels[phase];button.setAttribute('aria-pressed',String(enabled));button.setAttribute('aria-busy',String(phase==='loading'));button.setAttribute('aria-label',phase==='playing'?'关闭背景音乐':phase==='loading'?'取消加载背景音乐':needsGesture?'点击继续播放背景音乐':'播放背景音乐');button.title=phase==='playing'?'关闭背景音乐（低音量循环播放）':'开启背景音乐';button.dataset.musicState=phase;}
+ function fade(to,duration,onEnd){cancelFade();if(!audio)return;const element=audio,start=element.volume,at=performance.now();fadeTimer=setInterval(()=>{const t=Math.min(1,(performance.now()-at)/duration);element.volume=Math.min(1,Math.max(0,start+(to-start)*t));if(t===1){cancelFade();onEnd?.();}},60);}
+ function getAudio(){if(audio){if(audio.error){audio.src=trackUrl;audio.load();}return audio;}audio=new Audio();audio.preload='none';audio.loop=true;audio.volume=0;audio.setAttribute('playsinline','');audio.src=trackUrl;audio.addEventListener('error',()=>{if(!enabled)return;version++;cancelFade();enabled=false;phase='error';render();notify('音乐暂时无法播放，可以稍后点音乐按钮重试。');});return audio;}
+ async function play(){const id=++version;const element=getAudio();cancelFade();element.volume=0;phase='loading';render();try{await element.play();if(id!==version||!enabled){if(!enabled)element.pause();return;}if(document.visibilityState==='hidden'){element.pause();phase='paused';}else{phase='playing';needsGesture=false;fade(targetVolume,900);}render();}catch(error){if(id!==version||!enabled)return;cancelFade();if(error.name==='NotAllowedError'){needsGesture=true;phase='paused';}else{enabled=false;phase='error';notify('音乐还没连上，游戏可以继续，稍后再试。');}render();}}
+ function pause({immediate=false}={}){version++;cancelFade();if(!audio)return;if(immediate){audio.pause();audio.volume=0;}else fade(0,240,()=>{if(!enabled||document.visibilityState==='hidden')audio.pause();});}
+ function toggle(){if(enabled&&needsGesture){needsGesture=false;play();return;}enabled=!enabled;if(enabled){needsGesture=false;play();}else{phase='off';needsGesture=false;pause();render();}}
+ function visibility(){if(!enabled)return;if(document.visibilityState==='hidden'){phase='paused';pause({immediate:true});render();}else play();}
+ function pageHide(){if(enabled){phase='paused';render();}pause({immediate:true});}function pageShow(){if(enabled&&document.visibilityState==='visible'&&audio?.paused)play();}button.onclick=toggle;document.addEventListener('visibilitychange',visibility);window.addEventListener('pagehide',pageHide);window.addEventListener('pageshow',pageShow);render();
+ return {state:()=>({phase,enabled,initialized:!!audio,paused:audio?.paused??true,loop:audio?.loop??true,currentTime:Math.round((audio?.currentTime||0)*10)/10,volume:Math.round((audio?.volume||0)*100)/100,readyState:audio?.readyState||0}),destroy(){enabled=false;version++;cancelFade();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',pageHide);window.removeEventListener('pageshow',pageShow);if(audio){audio.pause();audio.removeAttribute('src');audio.load();audio=null;}}};
+}
