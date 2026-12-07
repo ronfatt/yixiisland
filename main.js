@@ -1,3 +1,4 @@
+import {createDayNight} from './day-night.js';
 import {setupInstall} from './install-app.js';
 import {createRoamingNPCs} from './roaming-npcs.js';
 import {mountQuestionHistory} from './history-view.js';
@@ -23,7 +24,7 @@ $('#date').innerHTML=`${day.replaceAll('-',' . ')}<small>小岛初晴 · 适合�
 const scene=new THREE.Scene();scene.background=new THREE.Color(PALETTE.sky);scene.fog=new THREE.Fog(PALETTE.sky,100,220);
 const renderer=new THREE.WebGLRenderer({canvas:$('#world'),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.setClearColor(PALETTE.sky);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 const camera=new THREE.PerspectiveCamera(35,innerWidth/innerHeight,.1,300);camera.position.set(49,49,64);camera.lookAt(-5,0,0);
-scene.add(new THREE.HemisphereLight('#fff5e4','#649464',1.9));const light=new THREE.DirectionalLight('#fff0d1',2.6);light.position.set(-18,36,16);light.castShadow=true;light.shadow.mapSize.set(2048,2048);Object.assign(light.shadow.camera,{left:-36,right:36,top:36,bottom:-36});light.shadow.bias=-.001;light.shadow.normalBias=.02;scene.add(light);
+const hemisphere=new THREE.HemisphereLight('#fff5e4','#649464',1.9);scene.add(hemisphere);const light=new THREE.DirectionalLight('#fff0d1',2.6);light.position.set(-18,36,16);light.castShadow=true;light.shadow.mapSize.set(2048,2048);Object.assign(light.shadow.camera,{left:-36,right:36,top:36,bottom:-36});light.shadow.bias=-.001;light.shadow.normalBias=.02;scene.add(light);
 const island=new THREE.Group();island.position.x=5;scene.add(island);
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:1,flatShading:true});const M={grass:mat(PALETTE.grass),wood:mat('#805238'),red:mat(PALETTE.red),roof:mat(PALETTE.roof),sand:mat(PALETTE.sand),cream:mat('#fff1ce'),stone:mat('#d5c9af')};
 function mesh(geo,m,x,y,z,parent=island){const o=new THREE.Mesh(geo,typeof m==='string'?mat(m):m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
@@ -31,7 +32,7 @@ const box=(w,h,d,m,x,y,z,p)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
 const sphere=(r,m,x,y,z,p,s=1)=>{const o=mesh(new THREE.IcosahedronGeometry(r,2),m,x,y,z,p);o.scale.y=s;return o};
 const cyl=(rt,rb,h,m,x,y,z,p)=>mesh(new THREE.CylinderGeometry(rt,rb,h,12),m,x,y,z,p);
 mesh(new THREE.CylinderGeometry(WORLD.radius,WORLD.radius-1.5,1.4,64),M.sand,0,-.8,0);mesh(new THREE.CylinderGeometry(WORLD.radius-.8,WORLD.radius,.3,64),M.grass,0,0,0);const shore=cyl(WORLD.radius+2,WORLD.radius+2.5,.04,PALETTE.shallows,0,-1.59,0);shore.castShadow=false;
-const water=mesh(new THREE.PlaneGeometry(1000,1000), PALETTE.ocean,0,-1.65,0,scene);water.rotation.x=-Math.PI/2;
+const water=mesh(new THREE.PlaneGeometry(240,240), PALETTE.ocean,0,-1.65,0,scene);water.rotation.x=-Math.PI/2;
 // Curving sandy path, individual irregular stepping stones.
 for(let i=0;i<22;i++){const z=11-i*.76,x=Math.sin(i*.31)*1.6;const p=cyl(1.65,1.65,.035,M.sand,x,.18,z);p.scale.x=1.12;if(i%2===0){const st=cyl(.43,.48,.09,M.cream,x+.15,.25,z);st.scale.z=.72;st.rotation.y=i;}}
 const {temple,gate,signCanvas}=buildShrine(island);
@@ -194,3 +195,7 @@ const renderWithNPC=window.render_game_to_text;window.render_game_to_text=()=>JS
 const desktopLogout=document.createElement('button');desktopLogout.id='desktop-signout';desktopLogout.textContent='登出';desktopLogout.hidden=true;desktopLogout.onclick=()=>logoutMenu.onclick();document.querySelector('header nav').append(desktopLogout);
 
 setupInstall(document.querySelector("#install-app"), {notify:toast});
+
+const islandDayNight=createDayNight({scene,island,interior,hemisphere,sun:light,water,shore,temple,gate,tower,stall,tara:taraPavilion,zodiac:zodiacGarden,onTime:s=>{document.querySelector('.brand small').textContent=s.time+' · '+s.label;document.querySelector('.sun').textContent=s.night>.5?'☾':'☼';document.querySelector('#date small').textContent=s.time+' · 小岛'+s.label;}});
+const updateWithDayNight=update;update=function(dt){islandDayNight.update();updateWithDayNight(dt)};
+const stateWithDayNight=window.render_game_to_text;window.render_game_to_text=()=>JSON.stringify({...JSON.parse(stateWithDayNight()),environment:islandDayNight.state()});
