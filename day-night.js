@@ -14,7 +14,7 @@ export function createDayNight({scene,island,interior,hemisphere,sun,water,shore
  for(const z of [1,6,11.5])for(const x of [-2.3,2.8]){bulb(x,2.98,z,'#ffc66d',.32);pool(x,z,'#ffb766',2.1);}
  for(const x of [-2.1,2.1]){bulb(x,3.53,-.7,'#ff9e68',.24);pool(x,-.6,'#ffc46d',2.6);}
  pool(0,-.8,'#ffc56d',4);pool(0,11.5,'#ffb47b',3.6);
- for(let level=0;level<4;level++){const w=1.6-level*.23;for(const x of [-w/2,w/2])for(const z of [-w/2,w/2])bulb(WORLD.tower.x+x,1.8+level*1.18,WORLD.tower.z+z,palette[(level+2)%5],.1);}
+ for(const b of tower.userData.nightBulbs||[])bulb(WORLD.tower.x+b.x,b.y+.2,WORLD.tower.z+b.z,b.color,b.r);
  pool(WORLD.tower.x,WORLD.tower.z,'#a090ff',4.1);
  for(let i=0;i<8;i++){const a=i*Math.PI/4;bulb(WORLD.tara.x+Math.cos(a)*4,6.6,WORLD.tara.z+Math.sin(a)*3.4,'#b0f0c3',.13);}
  pool(WORLD.tara.x,WORLD.tara.z,'#80eec4',5,.55);pool(WORLD.tara.x,WORLD.tara.approachZ,'#b5e4bb',2.8);
@@ -29,11 +29,11 @@ export function createDayNight({scene,island,interior,hemisphere,sun,water,shore
  const poolMat=new THREE.MeshBasicMaterial({map:glowTexture,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-1});const poolGeo=new THREE.PlaneGeometry(2,2);poolGeo.rotateX(-Math.PI/2);const poolMesh=new THREE.InstancedMesh(poolGeo,poolMat,pools.length);pools.forEach((p,i)=>{transform.position.set(p.x,p.y,p.z);transform.scale.set(p.r,1,p.r);transform.updateMatrix();poolMesh.setMatrixAt(i,transform.matrix);poolMesh.setColorAt(i,new THREE.Color(p.color));});outdoor.add(poolMesh);
  const glows=new THREE.Group();outdoor.add(glows);for(const b of bulbs.filter(b=>b.r>=.24)){const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture,color:b.color,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));sprite.position.set(b.x,b.y,b.z);sprite.scale.setScalar(1.7);glows.add(sprite);}
  // Fixed budget: three exterior fill lights and one indoor light, no extra shadows.
- const fills=[['#ffd098',0,3.5,-.2,15,22],['#9be8c9',WORLD.tara.x,4,WORLD.tara.z+1.5,16,30],['#b3a3ff',WORLD.tower.x,3,WORLD.tower.z,12,17]].map(([color,x,y,z,range,power])=>{const l=new THREE.PointLight(color,0,range,1.4);l.position.set(x,y,z);l.userData.nightPower=power;outdoor.add(l);return l;});
+ const fills=[['#ffd098',0,3.5,-.2,15,22],['#9be8c9',WORLD.tara.x,4,WORLD.tara.z+1.5,16,30],['#ffd2a0',WORLD.tower.x,4,WORLD.tower.z,15,22]].map(([color,x,y,z,range,power])=>{const l=new THREE.PointLight(color,0,range,1.4);l.position.set(x,y,z);l.userData.nightPower=power;outdoor.add(l);return l;});
  const roomLight=new THREE.PointLight('#ffcb8d',14,19,1.2);roomLight.position.set(0,3.4,-1);interior.add(roomLight);
  const glowingMaterials=[];function mark(object,predicate,color,strength){object.traverse(o=>{if(!o.isMesh||!o.material?.isMeshStandardMaterial||!predicate(o))return;o.material=o.material.clone();o.material.emissive.set(color);glowingMaterials.push({material:o.material,strength});});}
  mark(temple,o=>o.material.map||o.material.color.getHexString()==='e5c78a','#ffca7c',.7);mark(gate,o=>!!o.material.map,'#ffd28c',.6);
- mark(tower,o=>o.material.color.getHexString()==='c59451','#c6a5ff',1.5);mark(stall,o=>o.position.y===1.2,'#ffd19c',.25);
+ mark(tower,o=>o.material.color.getHexString()==='c59451','#ffd08c',1.15);mark(stall,o=>o.position.y===1.2,'#ffd19c',.25);
  mark(interior,o=>o.material.map||o.material.color.getHexString()==='efbf6b','#ffd098',.5);
  // Backdrop uses one small texture; regenerated only when the wall clock changes.
  water.material.transparent=true;water.material.depthWrite=false;water.material.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <fog_fragment>','#include <fog_fragment>\n gl_FragColor.a *= 1.0 - smoothstep(65.0, 110.0, vFogDepth);');};water.material.needsUpdate=true;
