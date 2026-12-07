@@ -9,3 +9,5 @@
 - Consultation history lives in `yixi_consultations`; record a pending question before the AI request, update the same ID for its answer, and read history through the owner-filtered search/pagination RPC.
 - Current Git-connected Vercel project is `yixi-island` (`prj_dX35R5GYbYjf9M0Ktcm3MSvMsEQ3`), main domain `https://yixi-island.vercel.app`. The older `yixi-shrine-island` project is separate. Check the active project's environment variables before deploying.
 - User explicitly chose email/password signup without email verification or emails. Supabase Confirm email is off. Do not re-enable it or add email-link/reset flows without a new user request.
+
+- Player-visible copy must not mention infrastructure/provider brands (Supabase, Vercel, OpenAI). Use simple game language; retain necessary privacy disclosure and clear offline-answer labels without vendor names.
