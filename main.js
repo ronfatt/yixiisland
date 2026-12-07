@@ -19,6 +19,11 @@ import {mountCreator} from './creator.js';
 import * as THREE from 'three';
 import { astro } from 'iztro';
 import lunar from 'lunar-javascript';
+import { inject } from '@vercel/analytics';
+
+// Initialize Vercel Web Analytics
+inject();
+
 const $=s=>document.querySelector(s); const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kuala_Lumpur'}).format(new Date());
 let data={},panel='',result;let membership;const persist=()=>membership.save(data);
 $('#date').innerHTML=`${day.replaceAll('-',' . ')}<small>小岛初晴 · 适合与自己相逢</small>`;
