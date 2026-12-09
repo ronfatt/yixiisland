@@ -1,3 +1,4 @@
+import {createKoiPond} from './koi.js';
 import {buildPagoda} from './pagoda.js';
 import {createDayNight} from './day-night.js';
 import {setupInstall} from './install-app.js';
@@ -200,3 +201,7 @@ setupInstall(document.querySelector("#install-app"), {notify:toast});
 const islandDayNight=createDayNight({scene,island,interior,hemisphere,sun:light,water,shore,temple,gate,tower,stall,tara:taraPavilion,zodiac:zodiacGarden,onTime:s=>{document.querySelector('.brand small').textContent=s.time+' · '+s.label;document.querySelector('.sun').textContent=s.night>.5?'☾':'☼';document.querySelector('#date small').textContent=s.time+' · 小岛'+s.label;}});
 const updateWithDayNight=update;update=function(dt){islandDayNight.update();updateWithDayNight(dt)};
 const stateWithDayNight=window.render_game_to_text;window.render_game_to_text=()=>JSON.stringify({...JSON.parse(stateWithDayNight()),environment:islandDayNight.state(),pagoda:tower.userData.pagoda});
+
+const koiPond=createKoiPond(well);
+const updateWithKoi=update;update=function(dt){updateWithKoi(dt);koiPond.update(dt)};
+const stateWithKoi=window.render_game_to_text;window.render_game_to_text=()=>JSON.stringify({...JSON.parse(stateWithKoi()),koi:koiPond.state()});
