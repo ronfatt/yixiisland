@@ -161,7 +161,7 @@ export const EN={
   "旅人称呼": "Your Name",
   "出生时辰确定程度": "How Certain Is Your Birth Time?",
   "出生记录或家人明确确认": "Confirmed by records or family",
-  "大概时辰，可能有���差": "Approximate time",
+  "大概时辰，可能有误差": "Approximate time",
   "目前不确定，需要核实": "Unsure — needs checking",
   "保存档案，点亮星盘 ↗": "Save Profile & Open Chart ↗",
   "静心 · 祈福": "A Quiet Blessing",
