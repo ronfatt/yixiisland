@@ -1,3 +1,4 @@
+import {createWildlife} from './wildlife.js';
 import {createKoiPond} from './koi.js';
 import {buildPagoda} from './pagoda.js';
 import {createDayNight} from './day-night.js';
@@ -205,3 +206,7 @@ const stateWithDayNight=window.render_game_to_text;window.render_game_to_text=()
 const koiPond=createKoiPond(well);
 const updateWithKoi=update;update=function(dt){updateWithKoi(dt);koiPond.update(dt)};
 const stateWithKoi=window.render_game_to_text;window.render_game_to_text=()=>JSON.stringify({...JSON.parse(stateWithKoi()),koi:koiPond.state()});
+
+const wildlife=createWildlife(island);
+const updateWithWildlife=update;update=function(dt){updateWithWildlife(dt);wildlife.update(dt,{player:game.active?player.position:null,night:islandDayNight.state().night,paused:game.location==='interior'||game.dialogue||!!game.ritual||!$('#modal').hidden})};
+const stateWithWildlife=window.render_game_to_text;window.render_game_to_text=()=>JSON.stringify({...JSON.parse(stateWithWildlife()),wildlife:wildlife.state()});
