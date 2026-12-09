@@ -11,3 +11,4 @@
 - User explicitly chose email/password signup without email verification or emails. Supabase Confirm email is off. Do not re-enable it or add email-link/reset flows without a new user request.
 
 - Player-visible copy must not mention infrastructure/provider brands (Supabase, Vercel, OpenAI). Use simple game language; retain necessary privacy disclosure and clear offline-answer labels without vendor names.
+- Support Chinese and English through i18n.js; include getLanguage() in new reading/chat requests. Preserve original user input and stored consultation text. Account language preference is the validated zh/en progress field; do not add a local authoritative preference cache. Keep translation/API keys server-side.

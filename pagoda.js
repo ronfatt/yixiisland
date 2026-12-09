@@ -1,3 +1,4 @@
+import {bindCanvasLanguage} from './i18n.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {WORLD} from './world-config.js';
@@ -48,7 +49,7 @@ export function buildPagoda(parent){
  cyl(.12,.22,.55,colors.gold,0,top+.43,0);for(let i=0;i<4;i++)cyl(.22-i*.027,.22-i*.027,.045,colors.gold,0,top+.24+i*.15,0,16);cyl(.015,.07,.49,colors.gold,0,top+.9,0);add(new THREE.SphereGeometry(.105,12,8),colors.gold,0,top+1.15,0);
  // Keep the tower name as a readable relief plaque.
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=160;const ctx=canvas.getContext('2d');ctx.fillStyle='#553b2e';ctx.fillRect(0,0,512,160);ctx.strokeStyle='#d2aa5b';ctx.lineWidth=8;ctx.strokeRect(10,10,492,140);ctx.fillStyle='#f5dda0';ctx.font='bold 104px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('天运塔',256,87);
- const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;const plaqueMat=new THREE.MeshStandardMaterial({map:texture,roughness:.8});const plaque=new THREE.Mesh(new THREE.BoxGeometry(.95,.28,.04),plaqueMat);plaque.position.set(0,.5,1.88);root.add(plaque);
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;bindCanvasLanguage(canvas,'HEAVENLY TOWER',texture,'#553b2e','#f5dda0');const plaqueMat=new THREE.MeshStandardMaterial({map:texture,roughness:.8});const plaque=new THREE.Mesh(new THREE.BoxGeometry(.95,.28,.04),plaqueMat);plaque.position.set(0,.5,1.88);root.add(plaque);
  // Merge static surfaces by material: detail does not mean hundreds of draw calls.
  root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),groups=new Map(),original=[];root.traverse(o=>{if(!o.isMesh||o===plaque)return;const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));for(const key of Object.keys(g.attributes))if(!['position','normal'].includes(key))g.deleteAttribute(key);if(!groups.has(o.material))groups.set(o.material,[]);groups.get(o.material).push(g);original.push(o);});original.forEach(o=>o.parent.remove(o));for(const [m,list]of groups){const mesh=new THREE.Mesh(mergeGeometries(list,false),m);mesh.castShadow=true;mesh.receiveShadow=true;root.add(mesh);list.forEach(g=>g.dispose());}
  const halo=new THREE.Mesh(new THREE.TorusGeometry(1.9,.024,6,64),new THREE.MeshBasicMaterial({color:'#ffd78d',transparent:true,opacity:.75}));halo.rotation.x=Math.PI/2;halo.visible=false;root.add(halo);

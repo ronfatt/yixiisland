@@ -6,7 +6,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "test:api": "node --test scripts/test-master-api.js",
-    "test": "node --test scripts/test-master-api.js scripts/test-reading-fixes.js scripts/test-cloud-store.js"
+    "test": "node --test scripts/test-master-api.js scripts/test-reading-fixes.js scripts/test-cloud-store.js scripts/test-language.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.109.0",
