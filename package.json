@@ -6,7 +6,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "test:api": "node --test scripts/test-master-api.js",
-    "test": "node --test scripts/test-master-api.js scripts/test-reading-fixes.js scripts/test-cloud-store.js scripts/test-language.js scripts/test-admin-api.js",
+    "test": "node --test scripts/test-master-api.js scripts/test-reading-fixes.js scripts/test-cloud-store.js scripts/test-language.js scripts/test-admin-api.js scripts/test-engagement.js",
     "build:admin": "npm run build --prefix admin",
     "dev:admin": "npm run dev --prefix admin"
   },

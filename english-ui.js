@@ -161,7 +161,7 @@ export const EN={
   "旅人称呼": "Your Name",
   "出生时辰确定程度": "How Certain Is Your Birth Time?",
   "出生记录或家人明确确认": "Confirmed by records or family",
-  "大概时辰，可能有误差": "Approximate time",
+  "大概时辰，可能有���差": "Approximate time",
   "目前不确定，需要核实": "Unsure — needs checking",
   "保存档案，点亮星盘 ↗": "Save Profile & Open Chart ↗",
   "静心 · 祈福": "A Quiet Blessing",
@@ -280,3 +280,5 @@ export const EN={
   "在 Safari 中点“分享”，选择“添加到主屏幕”，再点“添加”。": "In Safari, tap Share, choose “Add to Home Screen”, then tap “Add”.",
   "打开浏览器菜单，选择“安装应用”或“添加到主屏幕”。建议使用 Chrome 或 Edge。": "Open your browser menu and choose “Install app” or “Add to Home Screen”. Chrome or Edge works best."
 };
+
+EN["小岛会匿名统计各环节的使用次数与停留区间，不包含姓名、生日或问答内容。"]="The island collects anonymous activity counts and time ranges, without names, birth dates, questions or answers.";
