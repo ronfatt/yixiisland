@@ -1,3 +1,4 @@
+import {trackGameEvent} from './telemetry.js';
 import {initLanguageUI,setLanguage,getLanguage,bindCanvasLanguage,localText} from './i18n.js';
 import {createWildlife} from './wildlife.js';
 import {createKoiPond} from './koi.js';
@@ -77,7 +78,7 @@ applyAvatar();
 let cleanupCreator=null;
 function avatarEditor(){if(!membership?.state().user){membership?.open();return;}if(cleanupCreator)cleanupCreator();panel='avatar';$('#modal').hidden=false;$('#modal').classList.add('character-creation');cleanupCreator=mountCreator($('#content'),data.avatar,a=>{data.avatar=a;if(data.profile&&a.name?.trim())data.profile.name=a.name.trim();persist();applyAvatar();$('#close').click();startGame()},()=>$('#close').click());}
 const closeBeforeCreator=$('#close').onclick;$('#close').onclick=()=>{if(cleanupCreator){cleanupCreator();cleanupCreator=null;}$('#modal').classList.remove('character-creation');closeBeforeCreator();};
-function startGame(){if(!membership?.state().user){membership?.open();return;}game.active=true;document.body.classList.add('playing');ui.hidden=false;$('#draw').textContent='继续游岛 ↗';target.copy(player.position);startIslandTutorial();toast('去易玺神社门前，点击「进入易玺神社」拜访师父。')}
+function startGame(){trackGameEvent('game_started');if(!membership?.state().user){membership?.open();return;}game.active=true;document.body.classList.add('playing');ui.hidden=false;$('#draw').textContent='继续游岛 ↗';target.copy(player.position);startIslandTutorial();toast('去易玺神社门前，点击「进入易玺神社」拜访师父。')}
 function enterTemple(){game.location='interior';island.visible=false;interior.visible=true;interior.add(player);player.position.set(0,.2,2.5);player.rotation.y=Math.PI;target.copy(player.position);$('#leave-room').hidden=false;$('#zone-name').textContent='易玺神社 · 内堂';$('#zone-hint').textContent='走到蒲团前，与易玺大师交谈';game.walkTo=null;}
 function leaveTemple(){game.location='island';interior.visible=false;island.visible=true;island.add(player);player.position.set(0,.2,1.5);target.copy(player.position);$('#leave-room').hidden=true;$('#zone-name').textContent='易玺小岛';$('#zone-hint').textContent='许愿池与天运塔也在等你';endDialogue()}
 const dialogueSteps=[{key:'name',text:'小友，欢迎来到易玺神社，老朽易玺。先告诉我，该如何称呼你？',input:'text',placeholder:'输入你的名字',max:16},{key:'birth',text:'名字记住了，老朽的记性还没全交给茶壶。接下来，你的公历生日是哪一天？',input:'date'},{key:'time',text:'你出生在什么时辰？这一项会影响命盘；记不清就直说，老朽不会拿猜的冒充精确。',input:'time'},{key:'timeCertainty',text:'这个出生时辰，你有多确定？记不准没关系，先把不确定说清，比硬说算得准更靠谱。',input:'certainty'},{key:'gender',text:'排紫微命盘还需确认排盘性别，用来确定运限规则。',input:'gender'},{key:'question',text:'资料先记下了。今天最想聊哪件事？工作的转弯、关系里的小疙瘩，都可以慢慢说。我们先理清一件，不急着把一辈子都算完。',input:'textarea',placeholder:'师父，我想问……',max:300}];

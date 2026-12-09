@@ -1,0 +1,3 @@
+import {defineConfig,loadEnv} from 'vite';
+import publicConfig from './api/public-config.js';import traffic from './api/traffic.js';
+export default defineConfig(({mode})=>{const vars={...loadEnv(mode,process.cwd(),'') ,...loadEnv(mode,new URL('..',import.meta.url).pathname,'')};for(const key of ['SUPABASE_URL','SUPABASE_PUBLISHABLE_KEY','VERCEL_ANALYTICS_TOKEN','VERCEL_ANALYTICS_TEAM_ID'])if(vars[key]&&!process.env[key])process.env[key]=vars[key];return {plugins:[{name:'admin-local-api',configureServer(server){for(const [path,handler]of Object.entries({'public-config':publicConfig,traffic}))server.middlewares.use('/api/'+path,(req,res)=>handler(req,res));}}]};});
