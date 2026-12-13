@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {featureUsage,finishGroveJourney} from './telemetry.js';
-import {ribbonPortrait} from './love-ribbons.js';
+import {ribbonPortrait,wishTree} from './love-ribbons.js';
 import lunar from 'lunar-javascript';
 import {createBird,createPet} from './animal-models.js';
 import {getLanguage} from './i18n.js';
@@ -17,11 +17,9 @@ const places={pond:['许愿池','Wishing Pond'],tower:['天运塔','Fortune Pago
 const place=id=>tr(...places[id]);
 
 export function createGrove({island,player,read,save,tree,ribbons,walk,notify,root,close}){
- const group=new THREE.Group();group.position.set(-10,0,16);island.add(group);
+ const group=new THREE.Group();group.position.set(-12,0,22);island.add(group);
  function mesh(geometry,color,x,y,z){const m=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color,flatShading:true}));m.position.set(x,y,z);m.castShadow=true;group.add(m);return m;}
- mesh(new THREE.CylinderGeometry(.26,.43,2.8,7),0x87613d,0,1.4,0);
- const canopy=new THREE.Group();group.add(canopy);
- for(let i=0;i<7;i++){const a=i*2.4,m=mesh(new THREE.IcosahedronGeometry(1.1,1),i%2?0xf49da1:0xe97e96,Math.cos(a)*.94,2.7+i%3*.36,Math.sin(a)*.94);canopy.attach(m);}
+ const treeModel=wishTree();group.add(treeModel.root);
  const keepsake=mesh(new THREE.OctahedronGeometry(.34),0xffd260,0,0,0);island.attach(keepsake);keepsake.visible=false;
  const pets=[createBird('sparrow'),createBird('parrot'),createPet('dog'),createPet('cat',1),createBird('hornbill')];
  pets.forEach(({root},i)=>{root.visible=false;island.add(root);const bead=new THREE.Mesh(new THREE.OctahedronGeometry(.12),new THREE.MeshStandardMaterial({color:colors[i],emissive:colors[i],emissiveIntensity:.25}));bead.position.y=1;root.add(bead);});
@@ -63,11 +61,11 @@ export function createGrove({island,player,read,save,tree,ribbons,walk,notify,ro
  }
  async function drawTree(action='read',code=null){
  const marker=document.createElement('div');root.append(marker);
- hanging.forEach(strip=>strip.visible=false);
+
  if(action!=='read'&&pending)return;
  if(action!=='read')pending=true;
  try{const t=await tree(action,code);if(!marker.isConnected)return;
- canopy.scale.setScalar(t?1+Math.min(t.growth,12)*.024:1);
+ treeModel.root.scale.setScalar(t?1+Math.min(t.growth,12)*.024:1);
  if(!t){button(tr('种下姻缘树','Plant a love tree'),()=>{openBusy('plant');});
  const field=document.createElement('input');field.placeholder=tr('朋友的邀请码','Friend’s invitation code');root.append(field);
  button(tr('加入朋友的树','Join a friend’s tree'),()=>{const value=field.value.trim();if(/^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i.test(value))openBusy('join',value);else notify(tr('请检查邀请码','Check the invitation code'));});return;}
@@ -78,13 +76,6 @@ export function createGrove({island,player,read,save,tree,ribbons,walk,notify,ro
  await mountWishes(marker);
  }catch{if(marker.isConnected){paragraph(tr('未能取回姻缘树，请检查邀请码或稍后再试。','Could not reach the tree. Check the invitation or try again.'));button(tr('重新查看','Reload'),()=>open('tree'));}}finally{if(action!=='read')pending=false;}
  }
- const hanging=[];
- for(let i=0;i<16;i++){
-   const angle=i*2.4;
-   const strip=mesh(new THREE.BoxGeometry(.1,.62,.035),0xc92936,Math.cos(angle)*1.64,2.45+(i%3)*.3,Math.sin(angle)*1.64);
-   strip.rotation.z=Math.sin(angle)*.25;
-   strip.visible=false;hanging.push(strip);
- }
  async function mountWishes(marker){
    let wishes=await ribbons();
    if(!marker.isConnected)return;
@@ -93,27 +84,57 @@ export function createGrove({island,player,read,save,tree,ribbons,walk,notify,ro
    input.maxLength=120;input.placeholder=tr('写在红彩带上的心愿','A wish for your red ribbon');
    input.setAttribute('aria-label',input.placeholder);root.append(input);
    let requestId,previousWish;
-   const send=button(tr('抛红彩带','Toss ribbon'),async()=>{
+   let selecting=false,busy=false,showBranches;
+   const help=document.createElement('p');help.className='sub';help.setAttribute('role','status');root.append(help);
+   const send=button(tr('选树枝挂红绸','Choose a branch'),()=>{
+     if(!input.value.trim()){input.focus();return;}
+     input.blur();selecting=true;showBranches(true);handle.hidden=false;
+     help.textContent=tr('把红绸拖到枝头，也可以轻点枝头。','Drag the ribbon to a branch, or tap a branch.');
+     art.scrollIntoView({block:'nearest'});
+   });
+   // After choosing a branch, the silk handle can be dragged onto any lit knot.
+   const handle=document.createElement('button');handle.type='button';
+   handle.className='silk-handle';handle.hidden=true;handle.textContent=tr('拖动红绸','Drag ribbon');
+   root.insertBefore(handle,help);
+   let drag=null;
+   handle.onpointerdown=e=>{
+     drag={x:e.clientX,y:e.clientY};handle.setPointerCapture(e.pointerId);
+   };
+   handle.onpointermove=e=>{
+     if(drag)handle.style.transform='translate('+ (e.clientX-drag.x)+'px,'+(e.clientY-drag.y)+'px)';
+   };
+   function drop(e){
+     if(!drag)return;
+     drag=null;handle.style.transform='';
+     if(e.type==='pointercancel')return;
+     const knots=[...art.querySelectorAll('button')];
+     const index=knots.findIndex(b=>{const r=b.getBoundingClientRect();return e.clientX>=r.left-5&&e.clientX<=r.right+5&&e.clientY>=r.top-5&&e.clientY<=r.bottom+5;});
+     if(index>=0)tie(index);
+   }
+   handle.onpointerup=drop;handle.onpointercancel=drop;
+   async function tie(branch){
+     if(!selecting||busy)return;
      const wish=input.value.trim();
      if(!wish){input.focus();return;}
-     if(wish!==previousWish){requestId=crypto.randomUUID();previousWish=wish;}
-     send.disabled=true;
+     if(previousWish!==wish){requestId=crypto.randomUUID();previousWish=wish;}
+     busy=true;send.disabled=true;input.disabled=true;showBranches(false);
      try{
-       wishes=await ribbons(requestId,wish);
+       wishes=await ribbons(requestId,wish,branch);
        if(!marker.isConnected)return;
-       input.value='';previousWish=null;
-       featureUsage.complete('tree');render(true);
-     }catch{notify(tr('彩带还没挂好，请再试一次。','Please try hanging the ribbon again.'));}
-     finally{send.disabled=false;}
-   });
+       handle.hidden=true;selecting=false;previousWish=null;input.value='';
+       featureUsage.complete('tree');render();
+       help.textContent=tr('心愿已系在枝头','Your wish is tied to the branch');
+     }catch{showBranches(true);help.textContent=tr('红绸还没系好，请再点一次枝头。','Tap the branch to try again.');}
+     finally{busy=false;input.disabled=false;send.disabled=false;}
+   }
    const history=document.createElement('details');
    const title=document.createElement('summary');title.textContent=tr('树上的心愿','Wishes on the tree');
    history.append(title);const list=document.createElement('div');history.append(list);root.append(history);
-   function render(animate){
-     art.replaceChildren();ribbonPortrait(art,wishes.length,animate);
-     hanging.forEach((strip,i)=>strip.visible=i<wishes.length);
+   function render(){
+     treeModel.setWishes(wishes);
+     showBranches=ribbonPortrait(art,wishes,tie,tr('系上红绸','Tie to branch'));
      list.replaceChildren();
-     for(const wish of wishes){const p=document.createElement('p');p.dataset.noTranslate='';p.textContent=wish;list.append(p);}
+     for(const wish of wishes){const p=document.createElement('p');p.dataset.noTranslate='';p.textContent=wish.wish;list.append(p);}
    }
    render(false);
  }
@@ -129,7 +150,7 @@ export function createGrove({island,player,read,save,tree,ribbons,walk,notify,ro
  let previous=null;
  function update(dt,active,near){
  const s=state();const pet=active?pets[s.pet]:null;
- if(!active&&previous!==null)hanging.forEach(strip=>strip.visible=false);
+ treeModel.wind(performance.now()/1000);
  if(previous!==pet){if(previous)previous.root.visible=false;if(pet){pet.root.visible=true;pet.root.position.copy(player.position);}previous=pet;}
  if(pet){const pos=pet.root.position,dx=player.position.x-pos.x,dz=player.position.z-pos.z,dist=Math.hypot(dx,dz);if(dist>1){const step=Math.min(dist-1,dt*4.7);pos.x+=dx/dist*step;pos.z+=dz/dist*step;pet.root.rotation.y=Math.atan2(dx,dz);}pos.y=player.position.y+(pet.wings ? .6 : 0)+Math.sin(performance.now()/200)*.04;}
  keepsake.visible=Boolean(active&&s.outing);
