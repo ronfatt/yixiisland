@@ -4,6 +4,16 @@ const b=await chromium.launch({channel:'chrome',headless:true});try{const p=awai
 
 await p.setViewportSize({width:390,height:844});
 async function visit(){await p.click('#quick-journal');await p.getByRole('button',{name:'南岸缘林 · 今日修行'}).click();}
+const wishes=[];
+await p.route('**/rpc/yixi_tend_tree',r=>r.fulfill({json:{people:2,growth:4,watered:true}}));
+await p.route('**/rpc/yixi_tree_ribbons',r=>{const body=r.request().postDataJSON();if(body.p_wish)wishes.unshift(body.p_wish);return r.fulfill({json:wishes});});
+await visit();await p.getByRole('button',{name:'姻缘树',exact:true}).click();
+await p.getByPlaceholder('写在红彩带上的心愿').fill('相伴看花开');
+await p.getByRole('button',{name:'抛红彩带'}).click();
+await p.getByText('树上的心愿').click();
+await p.getByText('相伴看花开',{exact:true}).waitFor();
+await p.waitForTimeout(1050);await p.screenshot({path:'output/love-ribbon-mobile.png'});
+await close();
 await visit();await p.getByRole('button',{name:/出发 ·/}).click();for(let i=0;i<5;i++)await p.evaluate(()=>advanceTime(10000));
 await visit();await p.getByText('今日修行印 1 / 3').waitFor();await p.getByRole('button',{name:'奇遇',exact:true}).click();await p.getByRole('button',{name:/^到.*寻/}).click();for(let i=0;i<5;i++)await p.evaluate(()=>advanceTime(10000));
 await visit();await p.getByRole('button',{name:'奇遇',exact:true}).click();await p.getByText('节气印已收入手帐').waitFor();await p.getByRole('button',{name:'灵宠',exact:true}).click();await p.locator('#content select').selectOption('3');await p.getByRole('button',{name:'结伴游岛'}).click();assert.equal(await p.locator('#mobile-dock button:visible').count(),3);await visit();await p.getByRole('button',{name:'灵宠',exact:true}).click();assert.equal(await p.locator('#content select').inputValue(),'3');assert.deepEqual(errors,[]);console.log('PASS practice, seasonal collection, pet adoption and mobile navigation');}finally{await b.close()}

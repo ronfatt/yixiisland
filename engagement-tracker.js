@@ -1,4 +1,4 @@
-export const FEATURES=['master','pond','tower','zodiac','tara','fortune','chart','garden','journal','history','avatar'];
+export const FEATURES=['master','pond','tower','zodiac','tara','fortune','chart','garden','journal','history','avatar','practice','tree','season','pet'];
 export const DURATION_BUCKETS=['under_10s','10_30s','30_60s','1_3m','3_10m','over_10m'];
 export function durationBucket(ms){const s=ms/1000;return s<10?'under_10s':s<30?'10_30s':s<60?'30_60s':s<180?'1_3m':s<600?'3_10m':'over_10m';}
 export function createFeatureTracker({emit,now=()=>performance.now(),visible=()=>true}){
