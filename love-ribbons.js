@@ -33,6 +33,13 @@ export function wishTree(){
     if(i%4===0){const end=pos.clone().add(vec(.15,-.62,0));limb(pos,end,.018,.017,gold);piece(new THREE.CylinderGeometry(.075,.135,.18,8),gold,end,vec(1,1,1));}
     for(let k=0;k<2;k++)strips.push({p:pos,phase:i*1.8+k,width:.16+k*.065,len:1.05+.78*Math.abs(Math.sin(a+2*k)),lean:k?.38:-.28});
   }
+  // Four low, forward-growing tips put the silk within a traveler's reach.
+  const tips=knots.map((p,i)=>{
+    const tip=vec(p.x*1.1,1.46,1.8+(i%2)*.2);
+    const bend=vec(tip.x-.38,1.6,1.55);
+    limb(p,bend,.09,.055);limb(bend,tip,.055,.035);
+    return tip;
+  });
   // Batch all bark, foliage, knots and bells into a single vertex-colored mesh.
   const geometries=pieces.map(({geo,color})=>{const g=geo.index?geo.toNonIndexed():geo;g.deleteAttribute('uv');const c=new THREE.Color(color),n=g.attributes.position.count,arr=new Float32Array(n*3);for(let i=0;i<n;i++)c.toArray(arr,i*3);g.setAttribute('color',new THREE.BufferAttribute(arr,3));return g;});
   const body=new THREE.Mesh(mergeGeometries(geometries),new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true}));body.castShadow=true;root.add(body);
@@ -60,34 +67,23 @@ export function wishTree(){
     }
     cloth.setDrawRange(0,n/3);cloth.attributes.position.needsUpdate=true;
   }
-  function setWishes(rows){ribbons=strips.concat(rows.slice(0,30).map((row,i)=>({p:knots[row.branch??i%4],phase:i+2,width:.15,len:1.45,lean:.18+(i%5)*.1})));last=-1;wind(performance.now()/1000);}
-  setWishes([]);
-  return {root,wind,setWishes};
-}
-
-// Reuse one close-up renderer when the player revisits the grove.
-let portrait;
-export function ribbonPortrait(container,rows,choose,label){
-  if(!portrait){
-    const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
-    renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(480,320,false);
-    const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(34,1.5,.1,40);
-    camera.position.set(0,3.15,10.4);camera.lookAt(0,2.55,0);camera.updateMatrixWorld();
-    const model=wishTree();scene.add(model.root,new THREE.HemisphereLight(0xfff2cf,0xd2b794,2.2));
-    const sun=new THREE.DirectionalLight(0xffedce,2);sun.position.set(-3,6,4);scene.add(sun);
-    portrait={renderer,model,camera,scene,version:0};
+  let wishes=[];
+  function setWishes(rows){
+    wishes=rows.slice(0,30);
+    const counts=[0,0,0,0];
+    ribbons=strips.concat(wishes.map(({branch},i)=>{
+      const slot=counts[branch]++,p=tips[branch].clone();
+      p.x-=.045*slot;p.y+=.014*slot;p.z-=.026*slot;
+      return {p,phase:i+2,width:.14,len:.82+.15*(slot%3),lean:.12*Math.sin(slot*2)};
+    }));
+    last=-1;wind(performance.now()/1000);
+    cloth.computeBoundingSphere();
   }
-  const {renderer,model,camera,scene}=portrait,version=++portrait.version;
-  model.setWishes(rows);container.className='silk-portrait';container.replaceChildren(renderer.domElement);
-  const targets=knots.map((p,i)=>{
-    const screen=p.clone().project(camera),b=document.createElement('button');
-    b.type='button';b.hidden=true;b.textContent='＋';b.setAttribute('aria-label',label+' '+(i+1));
-    b.style.left=(50+screen.x*50)+'%';b.style.top=(50-screen.y*50)+'%';
-    b.onclick=()=>choose(i);container.append(b);return b;
-  });
-  let last=0;
-  function frame(ms){if(version!==portrait.version||!container.isConnected||container.closest('[hidden]'))return;
-    if(ms-last>=40){model.wind(ms/1000);renderer.render(scene,camera);last=ms;}requestAnimationFrame(frame);}
-  requestAnimationFrame(frame);
-  return enabled=>targets.forEach(b=>b.hidden=!enabled);
+  function pick(ray){
+    const hits=ray.intersectObject(silk,false);
+    const indices=new Set(hits.map(hit=>Math.floor(hit.faceIndex/(segments*2))-strips.length).filter(i=>i>=0));
+    return Array.from(indices,i=>wishes[i]);
+  }
+  setWishes([]);
+  return {root,wind,setWishes,pick,tips};
 }

@@ -4,20 +4,26 @@ const b=await chromium.launch({channel:'chrome',headless:true});try{const p=awai
 
 await p.setViewportSize({width:390,height:844});
 async function visit(){await p.click('#quick-journal');await p.getByRole('button',{name:'南岸缘林 · 今日修行'}).click();}
-const wishes=[];
+const wishes=[{wish:'旧愿依旧',branch:1}];
 await p.route('**/rpc/yixi_tend_tree',r=>r.fulfill({json:{people:2,growth:4,watered:true}}));
 await p.route('**/rpc/yixi_silk',r=>{const body=r.request().postDataJSON();if(body.p_wish)wishes.unshift({wish:body.p_wish,branch:body.p_branch});return r.fulfill({json:wishes});});
 await visit();await p.getByRole('button',{name:'姻缘树',exact:true}).click();
 await p.getByPlaceholder('写在红彩带上的心愿').fill('相伴看花开');
 await p.getByRole('button',{name:'选树枝挂红绸'}).click();
-const handle=p.locator('.silk-handle'),branch=p.getByRole('button',{name:'系上红绸 2',exact:true});
-await handle.scrollIntoViewIfNeeded();
-const start=await handle.boundingBox(),end=await branch.boundingBox();
-await p.mouse.move(start.x+start.width/2,start.y+start.height/2);await p.mouse.down();
-await p.mouse.move(end.x+end.width/2,end.y+end.height/2,{steps:8});await p.mouse.up();
-await p.getByText('心愿已系在枝头').waitFor();assert.equal(wishes[0].branch,1);await p.getByText('树上的心愿').click();
+assert.equal(await p.locator('#modal').isVisible(),false);
+const branch=p.getByRole('button',{name:'系上红绸 2',exact:true});
+await branch.waitFor();await p.waitForTimeout(500);
+const end=await branch.boundingBox();
+await branch.click();
+for(let i=0;i<20&&wishes.length===1;i++)await p.evaluate(()=>advanceTime(650));
+await p.waitForFunction(()=>!document.body.classList.contains('tying-silk'));
+assert.equal(wishes[0].branch,1);
+await p.evaluate(()=>advanceTime(1500));await p.waitForTimeout(500);
+await p.mouse.click(end.x+end.width/2+3,end.y+end.height/2+25);
+const other=p.getByRole('button',{name:'查看重叠的红绸'});
+if(await p.getByText('旧愿依旧',{exact:true}).isVisible())await other.click();
 await p.getByText('相伴看花开',{exact:true}).waitFor();
-await p.waitForTimeout(1050);await p.screenshot({path:'output/love-ribbon-mobile.png'});
+console.log('PASS mobile branch selection, map walk and tie, and reading a saved ribbon');
 await close();
 await visit();await p.getByRole('button',{name:/出发 ·/}).click();for(let i=0;i<5;i++)await p.evaluate(()=>advanceTime(10000));
 await visit();await p.getByText('今日修行印 1 / 3').waitFor();await p.getByRole('button',{name:'奇遇',exact:true}).click();await p.getByRole('button',{name:/^到.*寻/}).click();for(let i=0;i<5;i++)await p.evaluate(()=>advanceTime(10000));

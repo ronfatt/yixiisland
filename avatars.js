@@ -16,7 +16,13 @@ export function createAvatar(options={}){
  const tube=(r1,r2,h,c,x,y,z)=>add(new THREE.CylinderGeometry(r1,r2,h,32),c,x,y,z);
  const arc=(c,r,start,end,x,y,z,thick=.015)=>{const points=[];for(let i=0;i<=24;i++){const t=start+(end-start)*i/24;points.push(new THREE.Vector3(Math.cos(t)*r,Math.sin(t)*r,0))}return add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),24,thick,8,false),c,x,y,z)};
  // Two short legs, rounded shoes and a soft, slightly pear-shaped torso.
- for(const x of [-.19,.19]){tube(.115,.1,.35,'#4c5765',x,.28,0);ball('#76523c',x,.12,.075,.15,.105,.23);ball(a.coat,x<0?-.43:.43,.69,.015,.13,.28,.14);ball(a.skin,x<0?-.45:.45,.49,.04,.105,.13,.11)}
+ for(const x of [-.19,.19]){tube(.115,.1,.35,'#4c5765',x,.28,0);ball('#76523c',x,.12,.075,.15,.105,.23);const side=Math.sign(x);
+   const sleeve=ball(a.coat,side*.43,.69,.015,.13,.28,.14);
+   const hand=ball(a.skin,side*.45,.49,.04,.105,.13,.11);
+   const shoulder=new THREE.Group();shoulder.position.set(side*.42,.93,0);g.add(shoulder);
+   shoulder.attach(sleeve);shoulder.attach(hand);
+   if(side<0){shoulder.name='ribbon-shoulder';hand.name='ribbon-hand';}
+ }
  tube(.29,.4,.61,a.coat,0,.67,0);ball(a.coat,0,.9,0,.32,.19,.24);tube(.12,.13,.15,a.skin,0,1.03,0);
  // A large rounded head, expressive eyes with iris rings and catchlights.
  const faceWidth=a.face==='round'?1.07:a.face==='soft'?.96:1;
