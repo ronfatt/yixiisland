@@ -49,3 +49,4 @@ body.island-night .brand,body.island-night .title h1,body.island-night .title .e
 .branch-picker button{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);min-width:38px;min-height:38px;border:2px solid #ffe2a5;border-radius:50%;background:#a63629;color:#fff7e2;font-weight:bold;box-shadow:0 2px 7px #62362366}
 .branch-picker .silk-cancel{top:calc(env(safe-area-inset-top) + 34px);right:16px;transform:none;padding:0 14px;border-radius:20px}
 .tying-silk #game-ui,.tying-silk #mobile-dock,.tying-silk header,.tying-silk .dock{visibility:hidden}
+.wealth-blessing #toast,.wealth-blessing #game-ui,.wealth-blessing #mobile-dock,.wealth-blessing header,.wealth-blessing .dock{visibility:hidden}
