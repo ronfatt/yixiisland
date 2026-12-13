@@ -21,7 +21,8 @@ export function createDayNight({scene,island,interior,hemisphere,sun,water,shore
  for(let i=0;i<16;i++){const a=i*Math.PI/8;bulb(WORLD.pond.x+Math.cos(a)*2.3,.48,WORLD.pond.z+Math.sin(a)*1.7,palette[i%5],.09);}
  pool(WORLD.pond.x,WORLD.pond.z,'#66dded',3.6,.32);
  for(let i=0;i<12;i++){const a=i*Math.PI/6;const x=WORLD.zodiac.x-Math.sin(a)*5.2,z=WORLD.zodiac.z+Math.cos(a)*5.2;bulb(x,.62,z,palette[i%5],.085);pool(x,z,palette[i%5],1.1);}
- strand([[4,2.8,4.1],[5,2.55,4.1],[6,2.8,4.1]]);pool(5,4,'#ffd58a',2.3);
+ const {x:shopX,z:shopZ}=stall.position;
+ strand([[shopX-1,2.85,shopZ+1],[shopX,2.68,shopZ+1],[shopX+1,2.85,shopZ+1]]);pool(shopX,shopZ+1,'#ffd58a',2.3);
  // Two small festival strings frame the open forecourt without covering buildings.
  for(const x of [-6,6]){for(const z of [4,12]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,3.6,6),poleMat);pole.position.set(x,1.9,z);outdoor.add(pole);}strand([[x,3.65,4],[x,3.05,8],[x,3.65,12]],x<0?0:2);pool(x,8,palette[x<0?1:2],2.8);}
  const bulbMaterial=new THREE.MeshBasicMaterial({color:'#ffffff'});const instances=new THREE.InstancedMesh(bulbGeo,bulbMaterial,bulbs.length);const transform=new THREE.Object3D();bulbs.forEach((b,i)=>{transform.position.set(b.x,b.y,b.z);transform.scale.setScalar(b.r/.12);transform.updateMatrix();instances.setMatrixAt(i,transform.matrix);instances.setColorAt(i,new THREE.Color(b.color));});instances.instanceMatrix.needsUpdate=true;outdoor.add(instances);

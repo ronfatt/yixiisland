@@ -1,5 +1,12 @@
 // Instant English copy for core controls; longer readings use faithful translation.
 export const EN={
+  "结缘品小铺": "Blessing Shop",
+  "逛结缘品小铺": "Visit the Blessing Shop",
+  "许愿池畔 · 线下佛堂服务": "Pondside · In-person shrine services",
+  "点灯服务（线下）": "Lamp offering (in person)",
+  "在佛堂供一盏灯，为自己或挂念的人祈愿平安。": "Offer a lamp at the shrine with a wish for peace for yourself or someone dear to you.",
+  "代祈福服务（线下）": "Prayer on your behalf (in person)",
+  "托佛堂代为祈福，把对家人、朋友的祝愿带到佛前。": "Ask the shrine to offer a prayer on your behalf for family or friends.",
   "易玺小岛": "Yixi Island",
   "易玺神社": "Yixi Shrine",
   "易玺大师": "Master Yixi",
