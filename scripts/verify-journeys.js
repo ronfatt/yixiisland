@@ -1,0 +1,80 @@
+import {chromium} from 'playwright';import assert from 'node:assert/strict';
+const id='11111111-1111-4111-8111-111111111111',user={id,email:'traveler@example.invalid',aud:'authenticated',role:'authenticated',app_metadata:{},user_metadata:{}};
+const token=Buffer.from('{"alg":"HS256","typ":"JWT"}').toString('base64url')+'.'+Buffer.from(JSON.stringify({sub:id,exp:Math.floor(Date.now()/1000)+3600,role:'authenticated',aud:'authenticated'})).toString('base64url')+'.fixture';
+const b=await chromium.launch({channel:'chrome',headless:true});try{const p=await b.newPage({viewport:{width:1440,height:900}});p.setDefaultTimeout(8000);
+const errors=[];p.on('pageerror',e=>console.error(e)||errors.push(e.message));
+await p.route('**/api/public-config',r=>r.fulfill({json:{configured:true,url:'https://fixture.supabase.co',publishableKey:'sb_publishable_fixture'}}));
+let savedProgress={};
+await p.route('https://fixture.supabase.co/**',async r=>{const u=r.request().url();let data={};
+if(u.includes('/token'))data={access_token:token,refresh_token:'fixture',token_type:'bearer',expires_in:3600,user};
+else if(u.endsWith('/user'))data=user;
+else if(u.includes('yixi_load_member_data'))data={revision:1,member:{display_name:'测试旅人',birth_date:'2001-02-03',birth_time:4,gender:'女',time_certainty:'certain',avatar:{preset:'sunny',name:'测试旅人'},tutorial_version:1},progress:savedProgress};
+else if(u.includes('yixi_save_member_data')){savedProgress=r.request().postDataJSON().p_progress;data={revision:2};}
+else if(u.includes('yixi_consultation_history'))data=[];
+await r.fulfill({json:data});});
+await p.route('**/api/interpret',r=>r.fulfill({json:{text:'这是测试解读。愿你从容看待今天。'}}));
+await p.clock.setFixedTime(new Date('2026-12-17T04:00:00Z'));
+await p.goto('http://127.0.0.1:5187');
+await p.waitForFunction(()=>window.render_game_to_text&&JSON.parse(render_game_to_text()).membership.configured);console.log('game loaded');
+await p.click('#draw');
+await p.fill('#member-email',user.email);
+await p.fill('#member-password','fictional-password');
+await p.click('#member-auth-form button[type=submit]');
+await p.waitForFunction(()=>JSON.parse(render_game_to_text()).game.active);console.log('logged in');
+await p.setViewportSize({width:390,height:844});
+const state=()=>p.evaluate(()=>JSON.parse(render_game_to_text()).journeys);
+const arrive=()=>p.evaluate(()=>{for(let i=0;i<5;i++)advanceTime(20000);});
+async function visit(label){
+ await p.click('#quick-places');
+ await p.locator('.mobile-places button').filter({hasText:'小岛奇遇'}).click();
+ await p.getByRole('button',{name:label,exact:true}).click();
+ await arrive();
+ console.log(label,await state());
+}
+await visit('五行小岛异象');
+for(let i=0;i<3;i++)await p.click('.pearl-tray .lit:enabled');
+await p.click('#content > button');
+assert.ok((await state()).restored);
+await visit('十二时辰神明');
+await p.click('#content > button');assert.equal((await state()).seals,1);
+await visit('风水家园');
+await p.click('.yard-grid button:first-child');
+await p.selectOption('#content select','4');
+await p.click('.yard-grid button:last-child');
+await p.click('.yard-grid button:nth-child(5)');
+await p.screenshot({path:'output/journey-yard.png'});
+await p.getByText('保存庭院',{exact:true}).click();
+assert.equal((await state()).plots,2);
+await visit('平行人生镜');
+await p.locator('#content input').first().fill('工作');
+await p.locator('#content input').last().fill('开店');
+await p.getByText('开启两条路').click();
+await p.getByText('A · 工作').click();await arrive();
+await p.getByText('先走一小步',{exact:true}).click();
+assert.equal((await state()).paths,1);
+await p.getByText('走另一条路').click();await arrive();
+await p.getByText('邀请同伴',{exact:true}).click();
+assert.equal((await state()).paths,3);
+let request;
+await p.route('**/api/chat',r=>{
+ request=r.request().postDataJSON();
+ return r.fulfill({json:{text:'两条路都可以先试一小步。'}});
+});
+await p.getByText('请师父比较两条路').click();
+await p.getByText('两条路都可以先试一小步。',{exact:true}).waitFor();
+assert.match(request.messages[0].content,/工作.*先走一小步.*开店.*邀请同伴/);
+assert.equal(request.language,'zh');
+await p.click('#dialogue-end');await p.waitForTimeout(550);
+await p.screenshot({path:'output/journey-mirror.png'});
+assert.equal(await p.locator('#mobile-dock button:visible').count(),3);
+assert.equal(savedProgress.grove.seals.length,1);
+assert.equal(savedProgress.grove.garden.items[3],4);
+assert.ok(savedProgress.grove.restored);
+for(let slot=0;slot<12;slot++){
+ await p.clock.setFixedTime(new Date(Date.UTC(2026,11,18,slot*2-8)));
+ await p.evaluate(()=>advanceTime(100));
+ assert.equal((await state()).slot,slot);
+}
+assert.equal((await state()).restored,false);
+assert.deepEqual(errors,[]);console.log('PASS journeys, saved progress, all 12 hours and next day');
+}finally{await b.close()}

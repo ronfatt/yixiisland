@@ -1,3 +1,4 @@
+import {createJourneys} from './island-journeys.js';
 import {createCaishen,wealthSlip,wealthDay} from './caishen.js';
 import {createGrove} from './grove.js';
 import {trackGameEvent,featureUsage} from './telemetry.js';
@@ -46,7 +47,7 @@ const {temple,gate,signCanvas}=buildShrine(island);
 function lantern(x,z){cyl(.055,.07,2.5,M.wood,x,1.4,z);cyl(.42,.42,.12,'#d6a14b',x,2.6,z);sphere(.45,'#ffc338',x,2.98,z,undefined,1.15);cyl(.17,.21,.15,'#f6d878',x,3.49,z);cyl(.035,.035,.25,'#d2a04e',x,3.66,z)}for(const z of [1,6,11.5])for(const x of [-2.3,2.8])lantern(x,z);
 let seed=12;function rand(){seed=(seed*16807)%2147483647;return(seed-1)/2147483646}const foliage=PALETTE.foliage;function tree(x,z,i){const h=1.7+rand()*.9;cyl(.17,.29,h,M.wood,x,h/2+.1,z);const m=mat(foliage[i%5]);sphere(1.16,m,x,h+.9,z,undefined,1.35);sphere(.78,m,x-.5,h+.35,z+.2);sphere(.81,m,x+.5,h+.45,z-.1);}
 for(let i=0;i<64;i++){const a=i*2.399,r=WORLD.walkRadius-4+rand()*3,x=Math.cos(a)*r,z=Math.sin(a)*r;if(WORLD.futureZones.some(p=>Math.hypot(x-p.x,z-p.z)<p.radius+1)||Math.hypot(x-WORLD.zodiac.x,z-WORLD.zodiac.z)<9.2||Math.hypot(x-WORLD.tara.x,z-WORLD.tara.z)<7.6)continue;tree(x,z,i)}
-for(const [x,z,i] of [[6,-12,2],[-16,3,4],[17,-2,1],[-2,18,4],[-18,-5,1]])tree(x,z,i);
+for(const [x,z,i] of [[10,-13,2],[-16,3,4],[17,-2,1],[-2,18,4],[-18,-5,1]])tree(x,z,i);
 // Wishing pond and the offering shop on its west bank.
 const pond=cyl(2.2,2.3,.08,PALETTE.shallows,WORLD.pond.x,.22,WORLD.pond.z);pond.scale.z=.72;for(let i=0;i<12;i++){const a=i*Math.PI/6;sphere(.28,M.stone,WORLD.pond.x+2.2*Math.cos(a),.25,WORLD.pond.z+1.65*Math.sin(a),undefined,.55)}for(let i=0;i<4;i++){const o=cyl(.3,.3,.03,'#7fa17a',WORLD.pond.x+Math.sin(i*3)*1.3,.29,WORLD.pond.z+Math.cos(i*4));}
 const stall=new THREE.Group();stall.position.set(WORLD.pond.x-5,0,WORLD.pond.z+2.5);island.add(stall);for(const x of [-1,1])for(const z of [-.7,.7])box(.1,2.8,.1,M.wood,x,1.5,z,stall);box(2.2,1,.95,M.wood,0,.65,0,stall);for(let i=0;i<5;i++){const aw=box(.49,.1,2.2,i%2?'#fff1cc':'#1bafa6',-1+i*.5,2.8,0,stall);aw.rotation.x=.18;}box(2.3,.15,1.1,'#c9a06a',0,1.2,0,stall);
@@ -124,9 +125,9 @@ function openOfferingShop(){
  <dt>代祈福服务（线下）</dt><dd>托佛堂代为祈福，把对家人、朋友的祝愿带到佛前。</dd>
  </dl>`;
 }
-function interact(){if(caishen.busy()||grove.busy()||game.dialogue||game.ritual||!$('#modal').hidden)return;if(game.location==='interior'){if(game.near==='teacher')startDialogue();return}if(game.near==='shop'){openOfferingShop();return}if(game.near==='grove'){openGrove('tree');return}if(game.near==='tara'){beginTaraPrayer();return}if(game.near?.startsWith('zodiac-')){openZodiac(game.near.slice(7));return}if(game.near==='master')enterTemple();else if(['pond','tower'].includes(game.near)){if(!data.profile){toast('师父还不认识你，先到易玺神社留下出生资料。');return}beginRitual(game.near)}}
+function interact(){if(caishen.busy()||grove.busy()||game.dialogue||game.ritual||!$('#modal').hidden)return;if(game.location==='interior'){if(game.near==='teacher')startDialogue();return}if(journeys.interact(game.near))return;if(game.near==='shop'){openOfferingShop();return}if(game.near==='grove'){openGrove('tree');return}if(game.near==='tara'){beginTaraPrayer();return}if(game.near?.startsWith('zodiac-')){openZodiac(game.near.slice(7));return}if(game.near==='master')enterTemple();else if(['pond','tower'].includes(game.near)){if(!data.profile){toast('师父还不认识你，先到易玺神社留下出生资料。');return}beginRitual(game.near)}}
 $('#interact').onclick=interact;$('#leave-room').onclick=leaveTemple;$('#avatar-edit').onclick=avatarEditor;document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(game.dialogue||game.ritual)return;if(game.location==='interior')leaveTemple();const s=spots[b.dataset.go];target.set(s.x,.2,s.z);game.walkTo=b.dataset.go;toast(`正前往${b.textContent.trim()}，抵达后点击互动。`)});document.querySelectorAll('[data-key]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[b.dataset.key]=true};const release=()=>keys[b.dataset.key]=false;b.onpointerup=release;b.onpointercancel=release;b.onlostpointercapture=release});addEventListener('blur',()=>Object.keys(keys).forEach(k=>keys[k]=false));addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))interact()});
-const oldUpdate=update;update=function(dt){if(!game.active){oldUpdate(dt);return}clock+=dt;if(game.ritual){const ritual=game.ritual;ritual.elapsed+=dt;const p=Math.min(1,ritual.elapsed/ritual.duration);$('#ritual .ritual-track i').style.width=`${p*100}%`;setGameText('#ritual-seconds',`${Math.max(0,Math.ceil(ritual.duration-ritual.elapsed))} 秒`);if(ritual.kind==='master'){masterRig.setPrayer(p);blessing.children.forEach((o,i)=>{const a=o.userData.phase+clock*1.3;o.position.set(Math.cos(a)*(1.3+p),.4+(i%5)*.4+Math.sin(clock*2+i)*.2,-2.1+Math.sin(a)*(1.3+p))})}if(ritual.kind==='tara')animateTaraPrayer(p);if(ritual.kind==='pond'){coin.position.set(0,.6+Math.sin(p*Math.PI)*3.5,2.8*(1-p));coin.rotation.x=clock*14;ripple.scale.setScalar(1+p*2)}if(ritual.kind==='tower'){towerHalo.rotation.z=clock;towerHalo.position.y=.7+p*10.6}if(p>=1){game.ritual=null;$('#ritual').hidden=true;coin.visible=false;towerHalo.visible=false;blessing.visible=false;masterRig.setPrayer(0);$('#interaction').hidden=false;if(ritual.kind==='master')masterAnswer();else if(ritual.kind==='pond'){ensureReading();show('fortune')}else if(ritual.kind==='tara'){finishTaraPrayer();showTaraBlessing()}else towerAnswer()}}else if(!game.dialogue&&$('#modal').hidden){const x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),z=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(x||z){const yaw=orbitViews[game.location].yaw;const direction=new THREE.Vector3(x*Math.cos(yaw)+z*Math.sin(yaw),0,-x*Math.sin(yaw)+z*Math.cos(yaw)).normalize();target.copy(player.position).addScaledVector(direction,dt*4);}if(game.location==='interior'){target.x=THREE.MathUtils.clamp(target.x,-4.4,4.4);target.z=THREE.MathUtils.clamp(target.z,-.6,4.5)}else{const flat=Math.hypot(target.x,target.z);if(flat>WORLD.walkRadius){target.x*=WORLD.walkRadius/flat;target.z*=WORLD.walkRadius/flat}if(target.z<-.3&&target.z>-6.5&&Math.abs(target.x)<4.2)target.z=.7;}const delta=target.clone().sub(player.position);if(delta.length()>.07){player.position.addScaledVector(delta.normalize(),Math.min(dt*3.7,player.position.distanceTo(target)));player.rotation.y=Math.atan2(delta.x,delta.z);player.position.y=.2+Math.sin(clock*12)*.06}else player.position.y=.2;game.near=null;if(game.location==='interior'){if(Math.hypot(player.position.x,player.position.z+.6)<2)game.near='teacher'}else {let nearest=Infinity;for(const [key,s] of Object.entries(spots)){const distance=Math.hypot(player.position.x-s.x,player.position.z-s.z);if(distance<s.radius&&distance<nearest){game.near=key;nearest=distance}}}$('#interaction').hidden=!game.near;setGameText('#interact',game.near==='teacher'?'与师父交谈 · E':spots[game.near]?.label||'互动');setGameText('#interaction-hint',game.near==='teacher'?'易玺大师 · “小友，请坐。”':spots[game.near]?.hint||'');}
+const oldUpdate=update;update=function(dt){if(!game.active){oldUpdate(dt);return}clock+=dt;if(game.ritual){const ritual=game.ritual;ritual.elapsed+=dt;const p=Math.min(1,ritual.elapsed/ritual.duration);$('#ritual .ritual-track i').style.width=`${p*100}%`;setGameText('#ritual-seconds',`${Math.max(0,Math.ceil(ritual.duration-ritual.elapsed))} 秒`);if(ritual.kind==='master'){masterRig.setPrayer(p);blessing.children.forEach((o,i)=>{const a=o.userData.phase+clock*1.3;o.position.set(Math.cos(a)*(1.3+p),.4+(i%5)*.4+Math.sin(clock*2+i)*.2,-2.1+Math.sin(a)*(1.3+p))})}if(ritual.kind==='tara')animateTaraPrayer(p);if(ritual.kind==='pond'){coin.position.set(0,.6+Math.sin(p*Math.PI)*3.5,2.8*(1-p));coin.rotation.x=clock*14;ripple.scale.setScalar(1+p*2)}if(ritual.kind==='tower'){towerHalo.rotation.z=clock;towerHalo.position.y=.7+p*10.6}if(p>=1){game.ritual=null;$('#ritual').hidden=true;coin.visible=false;towerHalo.visible=false;blessing.visible=false;masterRig.setPrayer(0);$('#interaction').hidden=false;if(ritual.kind==='master')masterAnswer();else if(ritual.kind==='pond'){ensureReading();show('fortune')}else if(ritual.kind==='tara'){finishTaraPrayer();showTaraBlessing()}else towerAnswer()}}else if(!game.dialogue&&$('#modal').hidden){const x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),z=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(x||z){game.walkTo=null;const yaw=orbitViews[game.location].yaw;const direction=new THREE.Vector3(x*Math.cos(yaw)+z*Math.sin(yaw),0,-x*Math.sin(yaw)+z*Math.cos(yaw)).normalize();target.copy(player.position).addScaledVector(direction,dt*4);}if(game.location==='interior'){target.x=THREE.MathUtils.clamp(target.x,-4.4,4.4);target.z=THREE.MathUtils.clamp(target.z,-.6,4.5)}else{const flat=Math.hypot(target.x,target.z);if(flat>WORLD.walkRadius){target.x*=WORLD.walkRadius/flat;target.z*=WORLD.walkRadius/flat}if(target.z<-.3&&target.z>-6.5&&Math.abs(target.x)<4.2)target.z=.7;}const delta=target.clone().sub(player.position);if(delta.length()>.07){player.position.addScaledVector(delta.normalize(),Math.min(dt*3.7,player.position.distanceTo(target)));player.rotation.y=Math.atan2(delta.x,delta.z);player.position.y=.2+Math.sin(clock*12)*.06}else player.position.y=.2;game.near=null;if(game.location==='interior'){if(Math.hypot(player.position.x,player.position.z+.6)<2)game.near='teacher'}else {let nearest=Infinity;for(const [key,s] of Object.entries(spots)){const distance=Math.hypot(player.position.x-s.x,player.position.z-s.z);if(distance<s.radius&&distance<nearest){game.near=key;nearest=distance}}}$('#interaction').hidden=!game.near;setGameText('#interact',game.near==='teacher'?'与师父交谈 · E':spots[game.near]?.label||'互动');setGameText('#interaction-hint',game.near==='teacher'?'易玺大师 · “小友，请坐。”':spots[game.near]?.hint||'');}
 updateOrbitCamera(dt);ripple.scale.setScalar(1+Math.sin(clock*1.4)*.15);};
 const originalRender=window.render_game_to_text;window.render_game_to_text=()=>JSON.stringify({...JSON.parse(originalRender()),avatar:player.children[0]?.userData.avatar,camera:{...orbitViews[game.location]},game:{active:game.active,location:game.location,near:game.near,dialogue:game.dialogue,step:dialogueSteps[game.step]?.key,ritual:game.ritual?{kind:game.ritual.kind,elapsed:game.ritual.elapsed,duration:game.ritual.duration}:null},shrine:{name:SHRINE.name,master:SHRINE.master,masterModel:masterRig.stats,templeZ:SHRINE.templeZ,gateZ:SHRINE.gateZ},tara:{name:TARA.name,statueHeight:TARA.statueHeight,pavilionHeight:TARA.pavilionHeight,location:WORLD.tara,blessed:!!data.taraBlessings?.[day],kneeling:!!taraPose,model:taraPavilion.statue.userData.model},world:{radius:WORLD.radius,walkRadius:WORLD.walkRadius,futureZones:WORLD.futureZones,zodiac:WORLD.zodiac},destinations:spots,zodiac:{selected:selectedZodiac,visited:Object.keys(data.zodiacVisits||{}),statues:zodiacGarden.statues.map(({id,name,x,z})=>({id,name,x,z}))}});
 $('#draw').onclick=()=>data.avatar?startGame():avatarEditor();$('#profile').onclick=()=>game.active?avatarEditor():show('profile');$('#help').onclick=()=>{show('help');$('#content').innerHTML=`<h2>小岛游玩指南</h2><div class="card"><h3>⌂ 易玺神社</h3><p>控制旅人走到阁门前，点击进入。内堂走到师父面前，逐句回答名字、生日、时辰、排盘性别和问题。静候五秒祈福，收下解答。</p></div><div class="card"><h3>◉ 许愿池</h3><p>在池边抛一枚硬币，涟漪之后会出现今日运程。需先向师父登记出生资料。</p></div><div class="card"><h3>♜ 天运塔</h3><p>走近并触摸塔身，看看今日需要留意的倾向与一个具体的小行动。</p></div><p class="sub">点击地面、WASD 或方向键移动。<br>在景点菜单选择地点，可以自动步行前往。靠近后点互动或按 E。<br>会员登录后同步云端；解读为传统文化体验。</p>`};
@@ -146,7 +147,7 @@ orbitCanvas.addEventListener('pointerdown',e=>{if(!canOrbit()||![0,2].includes(e
 orbitCanvas.addEventListener('pointermove',e=>{const p=gesture.pointers.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;if(!canOrbit())return;const v=orbitViews[game.location];if(gesture.pointers.size>=2){const span=pinchSpan();if(gesture.span>0&&span>0)v.distance*=gesture.span/span;gesture.span=span;gesture.dragged=true;}else {if(Math.hypot(p.x-p.startX,p.y-p.startY)>7)gesture.dragged=true;if(gesture.dragged){grove.releaseView();if(Math.hypot(p.x-p.startX,p.y-p.startY)>35)advanceIslandTutorial('orbit');v.yaw-=dx*.007;v.pitch+=dy*.005;}}clampView()});
 function finishPointer(e,cancelled=false){const p=gesture.pointers.get(e.pointerId);if(!p)return;gesture.pointers.delete(e.pointerId);if(!cancelled&&!gesture.dragged&&!gesture.pinched&&e.button===0&&canOrbit()&&!game.dialogue&&!game.ritual){pointer.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(pointer,camera);if(game.location==='island'){
  if(!grove.busy()&&caishen.tap(ray,membership.state().user?.id)){target.copy(player.position);game.walkTo=null;return;}
- if(grove.tap(ray))return;
+ if(grove.tap(ray)||journeys.tap(ray))return;
  if(ray.intersectObject(stall,true).length){openOfferingShop();return;}
  }const point=new THREE.Vector3();const hit=game.location==='island'?ray.intersectObjects(zodiacGarden.group.children,true).find(h=>h.object.userData.zodiacId):null;if(hit){const station=zodiacGarden.statues.find(s=>s.id===hit.object.userData.zodiacId);if(station){if(game.near===`zodiac-${station.id}`)openZodiac(station.id);else target.set(station.x,.2,station.z);}return;}if(ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-.2),point)){point.x-=game.location==='interior'?0:5;const limit=game.location==='interior'?7:WORLD.walkRadius;if(Math.hypot(point.x,point.z)<limit){game.walkTo=null;target.set(point.x,.2,point.z);advanceIslandTutorial('walk')}}}if(orbitCanvas.hasPointerCapture(e.pointerId))orbitCanvas.releasePointerCapture(e.pointerId);if(gesture.pointers.size){const remaining=[...gesture.pointers.values()][0];remaining.startX=remaining.x;remaining.startY=remaining.y;}else gesture.span=0;}
 orbitCanvas.addEventListener('pointerup',e=>finishPointer(e));orbitCanvas.addEventListener('pointercancel',e=>finishPointer(e,true));orbitCanvas.addEventListener('lostpointercapture',e=>{gesture.pointers.delete(e.pointerId)});orbitCanvas.addEventListener('contextmenu',e=>e.preventDefault());orbitCanvas.addEventListener('wheel',e=>{if(!canOrbit())return;e.preventDefault();orbitViews[game.location].distance*=Math.exp(THREE.MathUtils.clamp(e.deltaY,-200,200)*.0015);clampView()},{passive:false});
@@ -285,6 +286,11 @@ const caishen=createCaishen({island,camera,show:(day,index)=>{
 const beforeWealthJournal=show;
 show=function(type){
  beforeWealthJournal(type);
+ if(game.active&&type==='journal'&&panel==='journal'){
+   const explore=document.createElement('button');explore.className='member-secondary';
+   explore.textContent=getLanguage()==='en'?'Island encounters':'小岛奇遇';
+   explore.onclick=journeyMenu;$('#content').prepend(explore);
+ }
  const slip=data.grove?.wealthSlip;
  if(type==='journal'&&panel==='journal'&&slip?.day===wealthDay(Date.now())&&Number.isInteger(slip.index)&&slip.index>=0&&slip.index<7){
    const b=document.createElement('button');b.className='member-secondary';b.textContent=getLanguage()==='en'?'Today’s wealth slip':'今日财运签';
@@ -301,3 +307,52 @@ update=function(dt){
 };
 const beforeWealthState=window.render_game_to_text;
 window.render_game_to_text=()=>JSON.stringify({...JSON.parse(beforeWealthState()),caishen:caishen.state()});
+
+function openJourney(title){
+ featureUsage.close();game.walkTo=null;target.copy(player.position);
+ panel='journey';$('#modal').hidden=false;
+ const content=$('#content'),heading=document.createElement('h2');
+ heading.textContent=title;content.replaceChildren(heading);
+ $('#modal').querySelector('article')?.scrollTo(0,0);return content;
+}
+function travelToSite(id,auto=true){
+ if(game.ritual||game.dialogue||grove.busy()||caishen.busy())return;
+ if(game.location==='interior')leaveTemple();
+ const spot=spots[id];target.set(spot.x,.2,spot.z);
+ if(id==='mirror'&&player.position.z>0){
+   target.set(player.position.x<0?-5:5,.2,.8);
+ }
+ game.walkTo=auto?id:null;
+ Object.assign(orbitViews.island,{yaw:.12,pitch:.68,distance:innerWidth<850?21:17,overview:false});
+}
+const journeys=createJourneys({island,player,read:()=>data,save:persist,spots,open:openJourney,
+ close:()=>$('#close').click(),walk:travelToSite,notify:toast,
+ ask:question=>{game.question=question;featureUsage.open('master');$('#interaction').hidden=true;masterAnswer();}
+});
+const journeyNames={omen:['五行小岛异象','Elemental signs'],guardian:['十二时辰神明','Guardians'],home:['风水家园','Feng shui garden'],mirror:['平行人生镜','Life mirror']};
+function journeyMenu(){
+ if(!game.active||game.ritual||game.dialogue||grove.busy()||caishen.busy())return;
+ const root=openJourney(getLanguage()==='en'?'Island encounters':'小岛奇遇');
+ for(const [id,names] of Object.entries(journeyNames)){
+   const b=document.createElement('button');b.className='member-secondary';b.textContent=names[getLanguage()==='en'?1:0];
+   b.onclick=()=>{$('#close').click();travelToSite(id);};root.append(b);
+ }
+}
+const journeyEntry=document.createElement('button');
+journeyEntry.innerHTML='✦<span>小岛奇遇</span>';journeyEntry.onclick=()=>{closeMobileMenu();journeyMenu();};
+mobileSheet.querySelector('.mobile-places').append(journeyEntry);
+const updateBeforeJourneys=update;
+update=function(dt){
+ updateBeforeJourneys(dt);
+ const active=game.active&&game.location==='island';
+ journeys.update(dt,active);
+ if(active&&game.walkTo==='mirror'&&player.position.distanceTo(target)<.15){
+   if(target.z===.8)target.z=-9;
+   else if(target.z===-9)target.set(spots.mirror.x,.2,spots.mirror.z);
+ }
+ if(active&&game.walkTo&&game.near===game.walkTo&&player.position.distanceTo(target)<.15&&$('#modal').hidden&&!game.ritual&&!game.dialogue&&!grove.busy()&&!caishen.busy()){
+   journeys.interact(game.walkTo);
+ }
+};
+const beforeJourneyState=window.render_game_to_text;
+window.render_game_to_text=()=>JSON.stringify({...JSON.parse(beforeJourneyState()),journeys:journeys.state()});

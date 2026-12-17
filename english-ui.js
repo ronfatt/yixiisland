@@ -1,5 +1,16 @@
 // Instant English copy for core controls; longer readings use faithful translation.
 export const EN={
+  "小岛奇遇":"Island encounters",
+  "查看五行异象":"Explore the signs",
+  "南径 · 五行台":"South path · Elements",
+  "拜访时辰神明":"Meet the guardian",
+  "西径 · 时辰台":"West path · Guardians",
+  "布置风水家园":"Arrange your garden",
+  "东南岸 · 私家庭院":"Southeast · Your garden",
+  "进入平行人生镜":"Enter the mirror",
+  "北山 · 两条路":"North hill · Two paths",
+  "探索镜中人生":"Explore this path",
+  "平行人生镜":"Life mirror",
   "结缘品小铺": "Blessing Shop",
   "逛结缘品小铺": "Visit the Blessing Shop",
   "许愿池畔 · 线下佛堂服务": "Pondside · In-person shrine services",

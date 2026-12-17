@@ -51,3 +51,11 @@ body.island-night .brand,body.island-night .title h1,body.island-night .title .e
 .tying-silk #game-ui,.tying-silk #mobile-dock,.tying-silk header,.tying-silk .dock{visibility:hidden}
 .wealth-blessing #toast,.wealth-blessing #game-ui,.wealth-blessing #mobile-dock,.wealth-blessing header,.wealth-blessing .dock{visibility:hidden}
 .offerings{margin:1.4rem 0;text-align:left}.offerings dt{font-weight:650;color:#714935}.offerings dd{margin:.4rem 0 1.25rem;line-height:1.65}.offerings dt~dt{border-top:1px solid #e4d3b4;padding-top:1rem}
+
+#content .yard-grid,#content .pearl-tray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
+#content .yard-grid button,#content .pearl-tray button{white-space:pre-line;line-height:1.35;margin:0;padding:8px 3px;min-height:52px;border-radius:14px;font-size:14px}
+#content .yard-grid button:nth-child(5){background:#477e6a;color:#fff8da}
+#content .pearl-tray button.lit:enabled{background:#f6c156;color:#733b1a;box-shadow:0 0 14px #edaa46}
+#content .pearl-tray button:disabled{color:#477e6a}
+#content .member-secondary{overflow-wrap:anywhere}
+@media(max-width:850px){#mobile-sheet .mobile-places{grid-template-columns:repeat(3,1fr);gap:8px}}
