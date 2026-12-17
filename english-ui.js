@@ -1,5 +1,7 @@
 // Instant English copy for core controls; longer readings use faithful translation.
 export const EN={
+  "天赐三福":"Three Blessings",
+  "每日一次 · 拉下如意杆":"Once daily · Pull the lever",
   "拜访太岁星君":"Meet Tai Sui",
   "西岸 · 岁星台":"West shore · Star altar",
   "小岛奇遇":"Island encounters",

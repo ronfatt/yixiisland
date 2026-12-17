@@ -59,3 +59,34 @@ body.island-night .brand,body.island-night .title h1,body.island-night .title .e
 #content .pearl-tray button:disabled{color:#477e6a}
 #content .member-secondary{overflow-wrap:anywhere}
 @media(max-width:850px){#mobile-sheet .mobile-places{grid-template-columns:repeat(3,1fr);gap:8px}}
+
+/* The three windows stay side by side even on narrow phones. */
+dialog.three-fortunes{position:fixed;inset:0;margin:auto;width:min(94vw,480px);max-width:none;max-height:92dvh;padding:0;border:0;border-radius:26px;overflow:auto;background:#fff0d2;color:#602d21;box-shadow:0 24px 70px #37100c60;font-family:inherit}
+.three-fortunes::backdrop{background:#34132275;backdrop-filter:blur(4px)}
+.fortune-paper{position:relative;padding:27px 14px 22px;text-align:center;border:5px solid #9d3122;border-radius:26px;box-shadow:inset 0 0 0 3px #edb653;background:radial-gradient(ellipse at top,#fffcea,#ffe5b9)}
+.fortune-paper h2{margin:0 30px 19px;color:#922c21;font-size:clamp(21px,6vw,30px);letter-spacing:.05em}
+.fortune-paper button{border:none;border-radius:23px;background:#efdab3;color:#70311e;padding:11px 16px;margin:3px;font:inherit;font-size:14px}
+.fortune-paper .fortune-exit{position:absolute;right:9px;top:8px;background:transparent;font-size:25px;padding:5px 10px}
+.fortune-rack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:linear-gradient(#b73523,#802016);border-radius:17px;padding:10px 8px;border:3px solid #db9234;box-shadow:0 4px #692415;color:#ffe3a2}
+.fortune-col small{font-size:14px;letter-spacing:.09em}
+.fortune-col strong{display:block;font-size:clamp(13px,4vw,19px);color:#fff6ce;min-height:1.4em}
+.fortune-window{position:relative;overflow:hidden;aspect-ratio:4/5;border-radius:10px;margin:7px 0;background:#fff8df;box-shadow:inset 0 9px 12px #b2704438,inset 0 -9px 12px #b2704438}
+.fortune-strip{height:100%}
+.fortune-strip img{width:100%;height:100%;display:block;object-fit:contain}
+.landed .fortune-window{animation:fortune-stop .42s ease-out}
+.fortune-foot{margin-top:20px}
+.fortune-paper p{line-height:1.65;font-size:15px;margin:12px 0;overflow-wrap:anywhere}
+.fortune-paper h3{margin:8px 0;font-size:21px;color:#9d3024}
+.fortune-paper .fortune-pull{display:block;margin:10px auto 16px;background:#ac3024;color:#fff6cd;font-size:18px;font-weight:700;min-width:65%;box-shadow:0 4px #742019;touch-action:none}
+.fortune-paper .fortune-study,.fortune-paper small{font-size:13px}
+.fortune-book{max-height:42dvh;overflow:auto;margin:14px 0}
+.fortune-book summary{padding:12px;border-top:1px solid #ce975464;cursor:pointer}
+.fortune-paper[data-match="2"] .fortune-rack{box-shadow:0 0 17px #f0a424}
+.fortune-paper[data-match="1"] .fortune-rack{animation:fortune-stop .9s 3}
+@keyframes fortune-stop{50%{box-shadow:0 0 19px 4px #ffcf43;transform:translateY(2px)}}
+.island-festival{inset:0;position:fixed;pointer-events:none;overflow:hidden;z-index:90}
+.island-festival:not(:empty){background:linear-gradient(#ffcf5c55,transparent 60%)}
+.island-festival i{position:absolute;color:#ffcf43;font-style:normal;font-size:25px;text-shadow:0 1px 4px #94430e;animation:festival-fall 4s infinite linear}
+.island-festival[data-deity="0"] i,.island-festival[data-deity="7"] i{color:#ffabb6}
+.island-festival[data-deity="6"] i{color:#8cf4ff}
+@keyframes festival-fall{from{transform:translateY(-40px) rotate(0)}to{transform:translateY(104vh) rotate(360deg)}}

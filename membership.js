@@ -12,4 +12,15 @@ const open=()=>openPanel(render);const save=data=>{if(!store?.status().user)thro
  const {data,error}=await client.rpc('yixi_silk',{p_id:id,p_wish:wish,p_branch:branch});
  if(error)throw error;
  return data;
-}return {ribbons,tendTree,open,save,state,ready,retry:boot,signOut,history,flush:()=>store?.flush()||false};}
+}
+async function threeBlessings(draw){
+ const {data,error}=await client.rpc('yixi_three_blessings',{p_draw:draw});
+ if(error)throw error;
+ return data;
+}
+function watchFestivals(receive){
+ const channel=client.channel('island-festivals').on('postgres_changes',
+   {event:'INSERT',schema:'public',table:'yixi_festivals'},event=>receive(event.new)).subscribe();
+ return ()=>client.removeChannel(channel);
+}
+return {threeBlessings,watchFestivals,ribbons,tendTree,open,save,state,ready,retry:boot,signOut,history,flush:()=>store?.flush()||false};}
