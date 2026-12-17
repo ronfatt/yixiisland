@@ -18,9 +18,13 @@ async function threeBlessings(draw){
  if(error)throw error;
  return data;
 }
+async function recordBlessingShare(day){
+ const {error}=await client.rpc('yixi_share_blessing',{p_card_day:day});
+ if(error)throw error;
+}
 function watchFestivals(receive){
  const channel=client.channel('island-festivals').on('postgres_changes',
    {event:'INSERT',schema:'public',table:'yixi_festivals'},event=>receive(event.new)).subscribe();
  return ()=>client.removeChannel(channel);
 }
-return {threeBlessings,watchFestivals,ribbons,tendTree,open,save,state,ready,retry:boot,signOut,history,flush:()=>store?.flush()||false};}
+return {recordBlessingShare,threeBlessings,watchFestivals,ribbons,tendTree,open,save,state,ready,retry:boot,signOut,history,flush:()=>store?.flush()||false};}

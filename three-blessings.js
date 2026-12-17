@@ -104,7 +104,7 @@ async function shareCard(day,reels){
  const blob=await new Promise(resolve=>canvas.toBlob(resolve));
  const file=new File([blob],'yixi-'+day+'.png',{type:'image/png'});
  if(navigator.canShare?.({files:[file]})){
-   try{await navigator.share({files:[file]});return;}catch(error){if(error.name==='AbortError')return;}
+   try{await navigator.share({files:[file]});return true;}catch(error){if(error.name==='AbortError')return;}
  }
  const link=document.createElement('a');link.download=file.name;link.href=URL.createObjectURL(file);
  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
@@ -200,7 +200,11 @@ export function blessingGame({machine,membership,read,notify}){
        }catch{/* The three public blessings also work without a chart. */}
      }
      foot.append(button(tr('赐福图鉴','Collection'),album),button(tr('分享祝福卡','Share card'),async()=>{
-       try{await shareCard(day,ids);}catch{foot.append(node('p','',tr('生成失败，请重试。','Try creating the card again.')));}
+       const member=owner;
+       try{
+         const shared=await shareCard(day,ids);
+         if(shared&&owner===member)void membership.recordBlessingShare(day).catch(()=>{ /* Sharing already succeeded. */ });
+       }catch{foot.append(node('p','',tr('生成失败，请重试。','Try creating the card again.')));}
      }));
    }
    if(spin){phase='rolling';foot.append(node('p','',tr('静候三福…','Waiting for the three blessings…')));setTimeout(reveal,2800);}
