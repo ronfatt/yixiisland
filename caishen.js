@@ -28,7 +28,7 @@ export function wealthVisits(day){
 }
 
 // Bake the costume into one mesh and the moving sleeve and scepter into another.
-function figure(){
+export function wealthFigure(){
  const red=0xc82e25,gold=0xffbf35,jade=0x39986d,hair=0x372923,skin=0xffbb88;
  const parts=[],armParts=[];
  function piece(list,g,color,x,y,z,sx=1,sy=1,sz=1,angle=0){
@@ -45,7 +45,10 @@ function figure(){
    const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
    piece(list,new THREE.TubeGeometry(curve,10,r,6,false),c,0,0,0);
  }
- for(const s of [-1,1])orb(parts,hair,s*.28,.15,.12,.24,.16,.31);
+ for(const s of [-1,1]){
+   cone(parts,hair,s*.28,.31,0,.145,.14,.27);
+   orb(parts,hair,s*.28,.15,.12,.24,.16,.31);
+ }
  cone(parts,gold,0,.43,0,.65,.7,.1);cone(parts,red,0,.91,0,.43,.72,.94);
  cone(parts,jade,0,.86,0,.6,.62,.13);
  orb(parts,gold,0,.86,.59,.15,.12,.06);
@@ -86,6 +89,14 @@ function figure(){
    orb(armParts,jade,x,y,.3,r*.72,r*.72,.06);
  }
  orb(armParts,skin,.30,-.08,.24,.13,.13,.135);
+ for(const s of [-1,1]){
+   stroke(parts,gold,[[0,.78,.62],[s*.19,.64,.61],[s*.48,.44,.5]],.023);
+   stroke(parts,gold,[[s*.28,2.36,.53],[s*.41,2.49,.38],[s*.5,2.57,.22]],.032);
+   orb(parts,gold,s*.29,.85,.53,.045,.075,.033);
+ }
+ orb(parts,jade,0,.86,.65,.098,.077,.035);
+ orb(parts,gold,0,.69,.64,.049,.052,.04);
+ piece(parts,new THREE.CylinderGeometry(.03,.067,.2,8),red,0,.56,.65);
  const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.68,flatShading:true});
  function bake(list){const mesh=new THREE.Mesh(mergeGeometries(list),material);mesh.castShadow=true;for(const g of list)g.dispose();return mesh;}
  const root=new THREE.Group(),arm=bake(armParts);
@@ -93,7 +104,7 @@ function figure(){
 }
 
 export function createCaishen({island,camera,show}){
- const {root,arm}=figure();island.add(root);root.visible=false;
+ const {root,arm}=wealthFigure();island.add(root);root.visible=false;
  const glow=new THREE.PointLight(0xffdfaa,12,6);glow.position.set(1,3,2.3);root.add(glow);
  const coins=new THREE.InstancedMesh(new THREE.TorusGeometry(.094,.035,5,10),new THREE.MeshStandardMaterial({color:0xffc52f,emissive:0xbd730c,emissiveIntensity:.5}),28);
  coins.frustumCulled=false;root.add(coins);coins.visible=false;

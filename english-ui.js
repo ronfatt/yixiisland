@@ -1,5 +1,7 @@
 // Instant English copy for core controls; longer readings use faithful translation.
 export const EN={
+  "拜访太岁星君":"Meet Tai Sui",
+  "西岸 · 岁星台":"West shore · Star altar",
   "小岛奇遇":"Island encounters",
   "查看五行异象":"Explore the signs",
   "南径 · 五行台":"South path · Elements",

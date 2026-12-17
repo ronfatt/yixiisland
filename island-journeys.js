@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import lunar from 'lunar-javascript';
+import {guardianFigure} from './guardian-models.js';
 import {getLanguage} from './i18n.js';
 import {calculateBazi} from './shared/bazi.js';
 import {localParts,meihuaAt} from './shared/fortune-engine.js';
@@ -20,7 +22,7 @@ const signs=[
 ];
 const guardians=[
  ['月老','Yue Lao','结红线','Tie a red thread','愿有情人肯听彼此把话说完。','May those in love hear each other out.'],
- ['土地公','Earth God','埋福种','Plant a seed','愿你脚下有根，心中有家。','May you feel rooted and at home.'],
+ ['福德正神','Earth God','埋福种','Plant a seed','愿你脚下有根，心中有家。','May you feel rooted and at home.'],
  ['山神','Mountain Spirit','叠山石','Stack stones','愿你翻过一座山，也记得歇脚。','May you find rest on the climb.'],
  ['文昌帝君','Wenchang','蘸墨开笔','Dip the brush','愿你落笔有思，学有所获。','May your thoughts flow onto the page.'],
  ['龙王','Dragon King','唤甘霖','Call the rain','愿甘霖落在你耕耘的地方。','May rain find what you have planted.'],
@@ -80,6 +82,7 @@ function cottage(parent){
  }
  part(parent,'box',gold,0,1.97,0,2.73,.12,.15);
 }
+const models={0:'matchmaker',1:'earth',3:'scholar',4:'dragon',7:'longevity',9:'mercy'};
 function makeGuardian(parent){
  const sage=group(parent,0,.28,0);
  part(sage,'ring',gold,0,1.95,-.48,1.08);
@@ -94,11 +97,29 @@ function makeGuardian(parent){
  }
  const beard=part(sage,'ball',0xfff5dd,0,1.42,.48,.36,.51,.24);
  const emblem=group(sage,0,2.64,0);emblem.scale.setScalar(.38);
- return index=>{
+ let visitor=null;
+ function change(index){
+   if(visitor){
+     parent.remove(visitor.root);
+     visitor.root.children.forEach(mesh=>mesh.geometry.dispose());
+     visitor.arm.material.dispose();
+     visitor=null;
+   }
+   sage.visible=!models[index];
+   if(models[index]){
+     visitor=guardianFigure(models[index]);
+     visitor.root.position.y=.2;
+     parent.add(visitor.root);
+     return;
+   }
    robe.material=materials.get(colors[index%5]);
    crown.scale.y=.3+.12*(index%4);beard.visible=[0,1,2,4,7,8,10].includes(index);
    emblem.clear();ornament(emblem,[1,0,2,0,4,0,3,1,2,4,3,3][index]);
- };
+ }
+ function animate(time){
+   if(visitor)visitor.arm.rotation.z=.063*Math.sin(time*1.8);
+ }
+ return {change,animate};
 }
 function elementFor(profile){
  if(!profile?.birth)return null;
@@ -131,7 +152,13 @@ export function createJourneys({island,player,read,save,spots,open,close,walk,as
    const a=i*Math.PI*2/5;
    part(omen,'ball',color,1.45*Math.sin(a),.2,1.45*Math.cos(a),.17);
  });
- const setGuardian=makeGuardian(altar);
+ const guardian=makeGuardian(altar);
+ const starSite=site('taisui',-10,14,'拜访太岁星君','西岸 · 岁星台');
+ // Leave the offering visible over the traveler's shoulder on narrow screens.
+ spots.guardian.x+=1.35;
+ spots.taisui.x+=1.35;
+ const star=guardianFigure('general');star.root.position.y=.18;starSite.add(star.root);
+ starSite.visible=false;spots.taisui.radius=0;
  const feature=group(omen,0,.12,0);feature.scale.setScalar(1.65);
  const aura=group(omen,0,.1,0);
  const halo=part(altar,'ring',gold,0,.2,0,1.4);halo.rotation.x=Math.PI/2;
@@ -223,10 +250,13 @@ export function createJourneys({island,player,read,save,spots,open,close,walk,as
  function refresh(){
    const now=new Date(),local=localParts(now);
    const next=Math.floor((local.hour+1)%24/2);
-   if(next!==slot){slot=next;setGuardian(slot);}
+   if(next!==slot){slot=next;guardian.change(slot);}
    if(local.date!==cycle||previousProfile!==read().profile||previousData!==read()){
      cycle=local.date;previousProfile=read().profile;previousData=read();
      const noon=new Date(cycle+'T12:00:00+08:00');
+     const moon=lunar.Solar.fromYmd(local.year,local.month,local.day).getLunar();
+     starSite.visible=[1,15].includes(moon.getDay());
+     spots.taisui.radius=starSite.visible?1.8:0;
      theme=((elementFor(previousProfile)??0)+Math.floor(+noon/86400000)+meihuaAt(noon).movingLine)%5;
      refreshOmen();renderGarden();clearPaths();
    }
@@ -400,7 +430,21 @@ export function createJourneys({island,player,read,save,spots,open,close,walk,as
    }
    action(root,tr('走出镜子','Leave the mirror'),()=>{clearPaths();close();walk('mirror',false);});
  }
- const actions={omen:anomaly,guardian:blessing,home:garden,mirror:mirrorDoor,pathA:()=>reflect(0),pathB:()=>reflect(1)};
+ function yearStar(){
+   const root=open(tr('太岁星君 · 流年提醒','Tai Sui · A yearly reminder'));
+   const date=localParts();
+   const year=lunar.Solar.fromYmd(date.year,date.month,date.day).getLunar().getYearInGanZhi();
+   const advice=[
+     ['给想学的本事留一点固定时间，从每周一件小练习开始。','Reserve time for a skill you want to learn. Start with one small exercise a week.'],
+     ['遇到催你马上决定的事，先问清条件，再答应。','When someone asks for a quick decision, check the terms before agreeing.'],
+     ['把答应过的事写下来，给休息也留一个位置。','Write down your commitments and leave room for rest.'],
+     ['整理手边的旧计划，挑一件真正想做完的事。','Look over old plans and choose one you really want to finish.'],
+     ['计划有变时，给自己多留一条路。','When plans shift, leave yourself a second path.']
+   ];
+   line(root,tr(year+'年 · ','')+tr(...advice[Math.floor('甲乙丙丁戊己庚辛壬癸'.indexOf(year[0])/2)]));
+   celebrate(starSite);
+ }
+ const actions={taisui:yearStar,omen:anomaly,guardian:blessing,home:garden,mirror:mirrorDoor,pathA:()=>reflect(0),pathB:()=>reflect(1)};
  function interact(id){
    if(!Object.hasOwn(actions,id)||!sites[id].visible)return false;
    refresh();if(!sites[id].visible)return false;
@@ -430,7 +474,7 @@ export function createJourneys({island,player,read,save,spots,open,close,walk,as
    if(checked!==minute||previousData!==read()||previousProfile!==read().profile||previousAvatar!==read().avatar){
      refresh();checked=minute;
    }
-   phase+=dt;drift();flow.rotation.y=phase*.7;aura.rotation.y=phase*.6;halo.scale.setScalar(1.35+.1*Math.sin(phase*2));
+   phase+=dt;guardian.animate(phase);star.arm.rotation.z=.05*Math.sin(phase);drift();flow.rotation.y=phase*.7;aura.rotation.y=phase*.6;halo.scale.setScalar(1.35+.1*Math.sin(phase*2));
    reflected.rotation.y=.3*Math.sin(phase);
    if(burst>0){
      burst=Math.max(0,burst-dt);sparks.visible=burst>0;
@@ -442,5 +486,5 @@ export function createJourneys({island,player,read,save,spots,open,close,walk,as
      sparks.instanceMatrix.needsUpdate=true;
    }
  }
- return {tap,interact,update,state:()=>({slot,theme,restored:Boolean(cycle&&state().restored===cycle),seals:state().seals?.length||0,paths:selected,plots:Object.keys(state().garden?.items||{}).length})};
+ return {tap,interact,update,state:()=>({slot,guardian:models[slot]||guardians[slot]?.[1],taiSui:starSite.visible,theme,restored:Boolean(cycle&&state().restored===cycle),seals:state().seals?.length||0,paths:selected,plots:Object.keys(state().garden?.items||{}).length})};
 }
